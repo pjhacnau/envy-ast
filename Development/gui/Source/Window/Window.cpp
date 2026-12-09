@@ -15,6 +15,8 @@
 * 09.12.2026    Peter Howard         Linux (Ubuntu 24.04)     #1
 * 09.12.2026    Iaroslav Zaikin      No conditional on the system: the frame
 *                                    and the faces moved out
+* 09.12.2026    Iaroslav Zaikin      Mouse buttons pass the frame first; the
+*                                    frame tends each frame
 * ****************************************************************************
 */
 
@@ -679,6 +681,31 @@ namespace envy_ast::ui
 
             ImGui_ImplGlfw_CursorPosCallback(window, x, y);
         }
+
+        /**
+         * @brief GLFW mouse-button callback: the frame first, then the interface.
+         *
+         * Installed in place of the backend's own, which it reaches through
+         * Window::PressedButton when the frame does not take the event.
+         *
+         * @param window The window.
+         * @param button GLFW button.
+         * @param action GLFW_PRESS or GLFW_RELEASE.
+         * @param mods   Modifier bits.
+         */
+        void on_mouse_button(GLFWwindow* window, int button, int action, int mods)
+        {
+            Window* host = static_cast<Window*>(glfwGetWindowUserPointer(window));
+
+            if (host != nullptr)
+            {
+                host->PressedButton(button, action, mods);
+
+                return;
+            }
+
+            ImGui_ImplGlfw_MouseButtonCallback(window, button, action, mods);
+        }
     } // namespace
 
     /* ---- StartupError ------------------------------------------------------ */
@@ -715,7 +742,7 @@ namespace envy_ast::ui
             glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API); /* Vulkan is driven here */
             glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);     /* reveal only when ready */
             glfwWindowHint(GLFW_DECORATED,
-                           GLFW_TRUE); /* native frame; title bar hidden below */
+                           GLFW_TRUE); /* native frame; InstallFrame reshapes it */
             glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
             glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
 
@@ -855,6 +882,7 @@ namespace envy_ast::ui
                it -- which is what lets Ctrl with the wheel zoom without scrolling. */
             glfwSetScrollCallback(handle, on_scroll);
             glfwSetCursorPosCallback(handle, on_cursor_pos);
+            glfwSetMouseButtonCallback(handle, on_mouse_button);
 
             ImGui_ImplVulkan_InitInfo init_info = {};
 
@@ -969,6 +997,9 @@ namespace envy_ast::ui
 
     void Window::EndFrame()
     {
+        /* After the interface, so the frame's pointer shape is the last word. */
+        TendFrame(handle);
+
         ImGui::Render();
 
         ImDrawData* draw_data = ImGui::GetDrawData();
@@ -1317,6 +1348,16 @@ namespace envy_ast::ui
     void Window::MovedPointer(double x, double y)
     {
         ImGui_ImplGlfw_CursorPosCallback(handle, x / zoom, y / zoom);
+    }
+
+    void Window::PressedButton(int button, int action, int mods)
+    {
+        if (TakeButton(handle, button, action))
+        {
+            return;
+        }
+
+        ImGui_ImplGlfw_MouseButtonCallback(handle, button, action, mods);
     }
 
     float Window::ZoomLimit() const

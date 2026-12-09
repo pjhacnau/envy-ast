@@ -18,6 +18,8 @@
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * 09.12.2026    Iaroslav Zaikin      InstallFrame and PlaceCaption, one file
 *                                    per system
+* 09.12.2026    Iaroslav Zaikin      TakeButton and TendFrame: the frame
+*                                    sees a button first, and each frame
 * ****************************************************************************
 */
 
@@ -380,6 +382,15 @@ namespace envy_ast::ui
          */
         void MovedPointer(double x, double y);
 
+        /**
+         * @brief Hand a mouse button to the frame first, and to the interface
+         *        when the frame does not take it.
+         * @param button GLFW button.
+         * @param action GLFW_PRESS or GLFW_RELEASE.
+         * @param mods   Modifier bits.
+         */
+        void PressedButton(int button, int action, int mods);
+
     private: // Setup helpers
         /** @brief Rounding and spacing at their unscaled values. */
         void ApplyLayout();
@@ -409,6 +420,32 @@ namespace envy_ast::ui
          * @param drag_right Right edge of the draggable strip, in screen pixels.
          */
         static void PlaceCaption(int height, int drag_right);
+
+        /**
+         * @brief Let the frame take a mouse button before the interface sees it.
+         *
+         * Where the system has a non-client area, a press on an edge or on the
+         * caption never reaches the client, and this takes nothing. Where it
+         * has none, the frame measures the edges and the caption itself, and
+         * a press there, with its release, is the frame's.
+         *
+         * @param window The GLFW window.
+         * @param button GLFW button.
+         * @param action GLFW_PRESS or GLFW_RELEASE.
+         * @return true when the frame took the event.
+         */
+        static bool TakeButton(GLFWwindow* window, int button, int action);
+
+        /**
+         * @brief The frame's part of each frame, after the interface has drawn.
+         *
+         * A move or resize the frame runs by hand, and the pointer's shape
+         * over a resize edge. Called before ImGui::Render, so a shape set here
+         * has the last word.
+         *
+         * @param window The GLFW window.
+         */
+        static void TendFrame(GLFWwindow* window);
 
     private:                                  // State
         GLFWwindow* handle         = nullptr; ///< The GLFW window.

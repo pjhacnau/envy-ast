@@ -16,6 +16,8 @@
 * История изменений:
 * Дата        | Автор              | Описание изменения     | Issue, PR |
 * 09.12.2026    Iaroslav Zaikin      Draft
+* 09.12.2026    Iaroslav Zaikin      TakeButton and TendFrame, which the
+*                                    shell leaves nothing to do
 * ****************************************************************************
 */
 
@@ -195,5 +197,24 @@ namespace envy_ast::ui
     {
         g_capHeight    = height;
         g_capDragRight = drag_right;
+    }
+
+    bool Window::TakeButton(GLFWwindow* window, int button, int action)
+    {
+        /* Nothing to take: WM_NCHITTEST above keeps a press on an edge or on
+           the caption in the non-client area, where GLFW never sees it, so
+           every button that reaches GLFW is the interface's. */
+        static_cast<void>(window);
+        static_cast<void>(button);
+        static_cast<void>(action);
+
+        return false;
+    }
+
+    void Window::TendFrame(GLFWwindow* window)
+    {
+        /* Nothing to tend: the shell moves, resizes, snaps and draws the edge
+           cursors itself. */
+        static_cast<void>(window);
     }
 } // namespace envy_ast::ui
