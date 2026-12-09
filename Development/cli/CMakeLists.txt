@@ -63,6 +63,8 @@ set(CMAKE_CXX_EXTENSIONS        OFF)
 
 # Source files carry a UTF-8 banner (© ...); tell MSVC the source is UTF-8.
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+# The prebuilt Clang/LLVM is built without RTTI; subclasses of its types must match.
+add_compile_options($<$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<CXX_COMPILER_ID:MSVC>>>:-fno-rtti>)
 
 # -----------------------------------------------------------------------------
 # Where the repository is, from where this file is.
@@ -125,7 +127,7 @@ set(ENVY_AST_GLAZE_INCLUDE "${ENVY_AST_REPO_ROOT}/Development/third_party/glaze/
 # diaguids.lib from the Visual Studio installation in use here — it ships with
 # every VS install under "DIA SDK/lib/amd64". Repo-relative discovery only.
 # -----------------------------------------------------------------------------
-if(TARGET LLVMDebugInfoPDB)
+if(WIN32 AND TARGET LLVMDebugInfoPDB)
     set(ENVY_AST_DIA_DIRS "")
     if(CMAKE_GENERATOR_INSTANCE)
         list(APPEND ENVY_AST_DIA_DIRS "${CMAKE_GENERATOR_INSTANCE}/DIA SDK/lib/amd64")
@@ -219,7 +221,7 @@ add_library(envy_ast_core STATIC
     # rule in CLAUDE.md is that conditional compilation on the OS lives only
     # inside Source/platform/, and the cleanest way to keep it there is to let
     # the build decide which file exists at all.
-    $<$<PLATFORM_ID:Windows>:Source/platform/platform_win32.cpp>
+    $<IF:$<PLATFORM_ID:Windows>,Source/platform/platform_win32.cpp,Source/platform/platform_posix.cpp>
     Source/rules/rules.cpp
     Source/rules/rules_ctrlexpr.cpp
     Source/rules/rules_reachability.cpp

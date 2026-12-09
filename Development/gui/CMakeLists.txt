@@ -232,6 +232,7 @@ endif()
 set(GLFW_BUILD_DOCS     OFF)     # mandatory: docs/ is not vendored
 set(GLFW_BUILD_EXAMPLES OFF)     # already off when not standalone; stated anyway
 set(GLFW_BUILD_TESTS    OFF)     # ditto, and tests/ is not vendored either
+set(GLFW_BUILD_WAYLAND   OFF)    # the Wayland protocol XML is not vendored; X11/XWayland is used
 set(GLFW_INSTALL        OFF)     # no install(EXPORT), no global uninstall target
 set(GLFW_LIBRARY_TYPE   STATIC)  # pin it; do not route this through BUILD_SHARED_LIBS
 
@@ -310,7 +311,7 @@ set(ENVY_AST_UI_SOURCES
     Source/Detail/Detail.cpp
     Source/Evidence/Evidence.cpp
     Source/Palette/Palette.cpp
-    $<$<PLATFORM_ID:Windows>:Source/Platform/Platform_win32.cpp>
+    $<IF:$<PLATFORM_ID:Windows>,Source/Platform/Platform_win32.cpp,Source/Platform/Platform_posix.cpp>
     $<$<PLATFORM_ID:Windows>:${ENVY_AST_UI_GENERATED_DIR}/Platform_win32.rc>)
 
 add_executable(envy-ast-ui ${ENVY_AST_UI_SOURCES} ${ENVY_AST_UI_THIRD_PARTY_SOURCES})
@@ -365,9 +366,9 @@ target_compile_definitions(envy-ast-ui PRIVATE
     IMGUI_IMPL_VULKAN_USE_VOLK
     VK_NO_PROTOTYPES
     GLFW_INCLUDE_NONE
-    NOMINMAX
-    WIN32_LEAN_AND_MEAN
-    _WIN32_WINNT=0x0601
+    $<$<PLATFORM_ID:Windows>:NOMINMAX>
+    $<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN>
+    $<$<PLATFORM_ID:Windows>:_WIN32_WINNT=0x0601>
     "ENVY_AST_UI_BUILD_NAME=\"$<CONFIG>\"")
 
 # -----------------------------------------------------------------------------
@@ -380,8 +381,13 @@ target_compile_definitions(envy-ast-ui PRIVATE
 # The two components ship into the same directory, so in a package the first
 # lookup is the one that answers.
 # -----------------------------------------------------------------------------
+if(WIN32)
+    set(ENVY_AST_UI_ANALYSER_NAME "envy-ast.exe")
+else()
+    set(ENVY_AST_UI_ANALYSER_NAME "envy-ast")
+endif()
 set(ENVY_AST_UI_ANALYSER_PATH
-    "${ENVY_AST_REPO_ROOT}/Development/cli/build/${ENVY_AST_UI_PLATFORM}/envy-ast.exe")
+    "${ENVY_AST_REPO_ROOT}/Development/cli/build/${ENVY_AST_UI_PLATFORM}/${ENVY_AST_UI_ANALYSER_NAME}")
 
 # The shipped guideline re-categorization plans, found the same way and for the
 # same reason. In a package they sit in "profiles" beside the executables and
@@ -392,6 +398,7 @@ set(ENVY_AST_UI_ANALYSER_PATH
 set(ENVY_AST_UI_PROFILES_DIR "${ENVY_AST_REPO_ROOT}/Docs/Profiles")
 
 set_source_files_properties("${CMAKE_SOURCE_DIR}/Source/Platform/Platform_win32.cpp"
+                            "${CMAKE_SOURCE_DIR}/Source/Platform/Platform_posix.cpp"
     PROPERTIES COMPILE_DEFINITIONS
     "ENVY_AST_UI_ANALYSER_PATH=\"${ENVY_AST_UI_ANALYSER_PATH}\"")
 
@@ -407,10 +414,10 @@ find_package(Threads REQUIRED)
 target_link_libraries(envy-ast-ui PRIVATE
     glfw
     Threads::Threads
-    dwmapi
-    ole32
-    uuid
-    shell32)
+    $<$<PLATFORM_ID:Windows>:dwmapi>
+    $<$<PLATFORM_ID:Windows>:ole32>
+    $<$<PLATFORM_ID:Windows>:uuid>
+    $<$<PLATFORM_ID:Windows>:shell32>)
 
 # Warnings on our own code only. GLFW and ImGui are compiled as they were
 # written; the ImGui and volk translation units are part of this target, so the
@@ -423,7 +430,7 @@ target_compile_options(envy-ast-ui PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/bigobj>)
 
 set_source_files_properties(${ENVY_AST_UI_THIRD_PARTY_SOURCES}
-    PROPERTIES COMPILE_OPTIONS "$<$<COMPILE_LANGUAGE:C,CXX>:/W0>")
+    PROPERTIES COMPILE_OPTIONS "$<$<AND:$<COMPILE_LANGUAGE:C,CXX>,$<CXX_COMPILER_ID:MSVC>>:/W0>")
 
 # -----------------------------------------------------------------------------
 # Windowed, with an ordinary main().

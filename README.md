@@ -308,7 +308,11 @@ Prerequisites, on Windows:
 - Visual Studio 2022 with the C++ workload, and CMake 3.28 or later.
 - The prebuilt **Clang/LLVM 22.1.8** for Windows (`clang+llvm-22.1.8-x86_64-pc-windows-msvc`, from the LLVM project's GitHub releases), unpacked to `Development/third_party/clang/`. It is linked statically and is not committed: it is several gigabytes.
 
-Every other dependency is committed as `Release/third_party.zip`, and the first configure unpacks it into `Development/third_party/`.
+Prerequisites, on Linux
+- libstdc++-13-dev must be available.  Anything earlier will not work.
+- The preuilt **Clang/LLVM 22.1.8** for Linux (`LLVM-22.1.8-Linux-X64`)
+
+For both Windows and Linux Every other dependency is committed as `Release/third_party.zip`, and the first configure unpacks it into `Development/third_party/`.
 
 ```powershell
 # The analyser and its rule corpus

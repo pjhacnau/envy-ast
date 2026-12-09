@@ -33,6 +33,7 @@
 #include <filesystem>
 #include <string>
 
+#ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -46,6 +47,7 @@
 #include <GLFW/glfw3native.h> /* glfwGetWin32Window */
 #undef IsMaximized            /* winuser.h macro collides with Window::IsMaximized() */
 #undef IsMinimized
+#endif
 
 namespace envy_ast::ui
 {
@@ -73,7 +75,9 @@ namespace envy_ast::ui
         ImGuiStyle g_pristine;
         bool       g_pristineTaken = false;
 
+#ifdef _WIN32
         WNDPROC g_glfwWndProc  = nullptr; ///< Original GLFW window procedure.
+#endif
         int     g_capHeight    = 0;       ///< Caption height (client px), set by the interface.
         int     g_capDragRight = 0;       ///< Right edge of the draggable strip (client px).
 
@@ -528,6 +532,7 @@ namespace envy_ast::ui
             wd->SemaphoreIndex = (wd->SemaphoreIndex + 1) % wd->SemaphoreCount;
         }
 
+#ifdef _WIN32
         /**
          * @brief Window procedure that hides the OS title bar while keeping native
          *        resize, snap and shadow; everything else falls through to GLFW.
@@ -676,6 +681,13 @@ namespace envy_ast::ui
                          SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
                              SWP_NOACTIVATE);
         }
+
+#else
+        /* Other platforms keep the window manager's own frame. */
+        void install_custom_frame(GLFWwindow*)
+        {
+        }
+#endif
 
         /**
          * @brief Give the window exactly this size, frame and all.
@@ -1007,7 +1019,17 @@ namespace envy_ast::ui
                meaningless (Wayland reports none, and X11 reports a value that is
                not a per-window scale), which is what keeps this line correct on
                the Linux build Vulkan was chosen to leave open. */
+#ifdef _WIN32
             ApplyDpi(ImGui_ImplGlfw_GetContentScaleForWindow(handle));
+#else
+            /* The backend's helper reads backend data that does not exist until
+               InitForVulkan below; GLFW's own value is the X11 desktop scale. */
+            float scale_x = 1.0f;
+            float scale_y = 1.0f;
+
+            glfwGetWindowContentScale(handle, &scale_x, &scale_y);
+            ApplyDpi((scale_x > 0.0f) ? scale_x : 1.0f);
+#endif
 
             ImGui_ImplGlfw_InitForVulkan(handle, true);
 
@@ -1550,7 +1572,18 @@ namespace envy_ast::ui
            font does not, which is what makes this a fallback chain rather than
            a preference. Segoe UI Variable is deliberately absent: ImGui
            rasterizes with stb_truetype, which has no variable-font support. */
-        const char* const ui_faces[] = { "segoeui.ttf", "tahoma.ttf", "arial.ttf" };
+#ifdef _WIN32
+        const char* const ui_faces[]   = { "segoeui.ttf", "tahoma.ttf", "arial.ttf" };
+        const char* const bold_face    = "segoeuib.ttf";
+        const char* const mono_face    = "consola.ttf";
+        const char* const icon_faces[] = { "SegoeIcons.ttf", "segmdl2.ttf" };
+#else
+        /* DejaVu carries Cyrillic and is on nearly every Linux desktop. */
+        const char* const ui_faces[]   = { "DejaVuSans.ttf" };
+        const char* const bold_face    = "DejaVuSans-Bold.ttf";
+        const char* const mono_face    = "DejaVuSansMono.ttf";
+        const char* const icon_faces[] = { "" };
+#endif
 
         std::filesystem::path candidate;
         ImFontConfig          config;
@@ -1617,7 +1650,7 @@ namespace envy_ast::ui
                glance; size alone reads as the same face, larger. Segoe UI Bold
                ships beside the regular cut on every Windows since Vista, and
                when it is missing the regular face stands in unannounced. */
-            candidate = fonts / "segoeuib.ttf";
+            candidate = fonts / bold_face;
 
             if (std::filesystem::exists(candidate))
             {
@@ -1638,7 +1671,7 @@ namespace envy_ast::ui
             /* Consolas, and not CascadiaCode.ttf: the latter ships with Windows
                Terminal rather than with Windows, so a copy in the font
                directory is a leftover that a reinstall removes. */
-            candidate = fonts / "consola.ttf";
+            candidate = fonts / mono_face;
 
             if (std::filesystem::exists(candidate))
             {
@@ -1659,10 +1692,13 @@ namespace envy_ast::ui
                baked only for the glyphs drawn, so its several hundred icons cost
                nothing until one is used. Neither present, and a control draws
                its own glyph. */
-            const char* const icon_faces[] = { "SegoeIcons.ttf", "segmdl2.ttf" };
-
             for (const char* face : icon_faces)
             {
+                if (face[0] == '\0')
+                {
+                    continue;
+                }
+
                 candidate = fonts / face;
 
                 if (!std::filesystem::exists(candidate))
