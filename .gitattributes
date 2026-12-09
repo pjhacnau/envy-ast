@@ -6,3 +6,8 @@
 *.zip binary
 *.ttf binary
 *.icc binary
+
+# Scripts, each in the line ends its own shell needs: bash stops at a carriage
+# return, and cmd.exe misreads labels in a file without them.
+*.sh  text eol=lf
+*.bat text eol=crlf

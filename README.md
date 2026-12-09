@@ -294,7 +294,7 @@ The document records the evidence; a compliance claim is still made by the proje
 
 The front end is Clang, a cross-compiler: firmware for a Cortex-M, Linux x86-64 and Windows code are all read from the same executable. The target is stated per unit by the compilation database — with `--target=`, or by the compiler's own name, as `arm-none-eabi-gcc` states `arm-none-eabi` — or once with `--target=`, and never guessed; a unit whose command line contradicts itself, such as an option its target does not have, is refused rather than analysed.
 
-The executable itself is **Windows x64** today. The platform code is confined to one module per component, and the viewer's graphics stack — GLFW and Vulkan — was chosen to keep a Linux build open.
+The release packages are **Windows x64**. Both executables also build from source on **Linux x86-64**, tried on Ubuntu 24.04. The platform code is confined to one file per system in each component, and the viewer's graphics stack — GLFW and Vulkan — is the same on both.
 
 <br>
 
@@ -303,17 +303,34 @@ The executable itself is **Windows x64** today. The platform code is confined to
 
 ## Building from source
 
-Prerequisites, on Windows:
+Each system has one script that builds the analyser, runs its rule corpus and builds the viewer: `build_win.bat` on Windows, `build_linux.sh` on Linux. Both take `cli`, `gui` or `clean` to do one part, `Release` instead of the default `RelWithDebInfo`, and `notest` to skip the corpus.
 
-- Visual Studio 2022 with the C++ workload, and CMake 3.28 or later.
+On Windows you need:
+
+- Visual Studio 2022 with the C++ workload, and CMake 3.28 or later. With no CMake on `PATH`, the script uses the one Visual Studio installs.
 - The prebuilt **Clang/LLVM 22.1.8** for Windows (`clang+llvm-22.1.8-x86_64-pc-windows-msvc`, from the LLVM project's GitHub releases), unpacked to `Development/third_party/clang/`. It is linked statically and is not committed: it is several gigabytes.
 
-Prerequisites, on Linux
-- libstdc++-13-dev must be available.  Anything earlier will not work.
-- gcc and g++ 13.2.  OR you can point CMake at the LLVM compiler  (next line)
-- The preuilt **Clang/LLVM 22.1.8** for Linux (`LLVM-22.1.8-Linux-X64`)
+```bat
+build_win.bat
+```
 
-For both Windows and Linux Every other dependency is committed as `Release/third_party.zip`, and the first configure unpacks it into `Development/third_party/`.
+On Linux you need:
+
+- GCC 13 or later, and CMake 3.28 or later. Ubuntu 22.04's GCC 12 is too old: its standard library lacks C++23 parts the sources use.
+- For the viewer, the X11 development headers (`libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev`). GLFW is built for X11 alone, so under Wayland the viewer runs through XWayland.
+- The prebuilt **Clang/LLVM 22.1.8** for Linux (`LLVM-22.1.8-Linux-X64`, about 1.9 GB), unpacked to `Development/third_party/clang/`.
+
+To run, the viewer also wants a Vulkan driver, the DejaVu fonts, and `zenity` or `kdialog` for its folder dialog. On Ubuntu 24.04 the script installs the packages and fetches Clang/LLVM itself:
+
+```bash
+./build_linux.sh deps     # apt-get install, through sudo
+./build_linux.sh llvm     # download and unpack Clang/LLVM 22.1.8
+./build_linux.sh
+```
+
+On both systems every other dependency is committed as `Release/third_party.zip`, and the first configure unpacks it into `Development/third_party/`. The executables are written to `Development/cli/build/<system>/` and `Development/gui/build/<system>/`.
+
+What the Windows script runs, for building by hand. On Linux the script uses the `out-linux` trees instead, so that one checkout can be built from both sides of WSL, and passes `-DCMAKE_BUILD_TYPE` to each configure:
 
 ```powershell
 # The analyser and its rule corpus
@@ -326,7 +343,7 @@ cmake -S Development/gui -B Development/gui/out
 cmake --build Development/gui/out --config RelWithDebInfo
 ```
 
-Build `RelWithDebInfo` or `Release`, never `Debug`: the prebuilt Clang libraries use the release static C runtime (`/MT`), and a Debug build cannot link against them. The test suite is the rule corpus — 1 340 cases, each a C or C++ file marking the findings it expects on the lines they belong to. [`CLAUDE.md`](CLAUDE.md) describes the layout and how a rule is added.
+Build `RelWithDebInfo` or `Release`, never `Debug`: the configure refuses it, because on Windows the prebuilt Clang libraries use the release static C runtime (`/MT`) and a Debug build cannot link against them. The test suite is the rule corpus — 1 340 cases, each a C or C++ file marking the findings it expects on the lines they belong to. [`CLAUDE.md`](CLAUDE.md) describes the layout and how a rule is added.
 
 ### Packaging a Windows release
 

@@ -45,6 +45,8 @@
 /Development/cli/build/
 /Development/gui/out/
 /Development/gui/build/
+/Development/cli/out-linux/
+/Development/gui/out-linux/
 cmake-build-*/
 
 # --- Generated CMake artifacts ----------------------------------------------------
