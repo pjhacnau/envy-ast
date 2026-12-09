@@ -310,6 +310,7 @@ Prerequisites, on Windows:
 
 Prerequisites, on Linux
 - libstdc++-13-dev must be available.  Anything earlier will not work.
+- gcc and g++ 13.2.  OR you can point CMake at the LLVM compiler  (next line)
 - The preuilt **Clang/LLVM 22.1.8** for Linux (`LLVM-22.1.8-Linux-X64`)
 
 For both Windows and Linux Every other dependency is committed as `Release/third_party.zip`, and the first configure unpacks it into `Development/third_party/`.
