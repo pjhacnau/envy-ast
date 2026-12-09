@@ -10,6 +10,12 @@
 * Comment: Clang's Expr::EvaluateAs* family has a precondition that costs a
 *          crash rather than a wrong answer: the expression must not be
 *          value-dependent.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

@@ -6,6 +6,12 @@
 * Description: The evidence document's fixed grid: its fonts and their roles,
 *              text shaped and broken into lines, the four marks, and the box
 *              registry that refuses a page on which text overflows or overlaps.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

@@ -8,6 +8,12 @@
 *
 * Comment: This is NOT the C essential-type model wearing a different name, and
 *          the difference is why essential_type.hpp could not be reused.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

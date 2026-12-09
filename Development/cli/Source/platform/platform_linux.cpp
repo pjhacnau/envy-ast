@@ -8,6 +8,12 @@
 * Comment: CMake compiles this file on Linux only, as it compiles
 *          platform_win32.cpp on Windows only; neither carries a conditional on
 *          the system. Another system is another file beside these two.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 09.12.2026    Peter Howard         Draft                    #1
+* 09.12.2026    Iaroslav Zaikin      Linux alone, without the macOS branches
 ********************************************************************************
 */
 

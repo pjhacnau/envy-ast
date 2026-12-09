@@ -5,6 +5,14 @@
 * Name: rules_sideeffects.cpp
 * Description: Detectors for MISRA C:2025 chapter 13 (Side effects) — the rules
 *              that limit how many things one expression is allowed to do.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
+*                                    each use, and name the macro chain
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

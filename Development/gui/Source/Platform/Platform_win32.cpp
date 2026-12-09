@@ -6,12 +6,13 @@
 * Description: The Windows implementation of the platform interface.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 25.09.2026    Zaikin I.            Whether two path components name one entry
-* 26.09.2026    Zaikin I.            A document handed to the system's own viewer
-* 29.11.2026    Zaikin I.            The build's date and commit, from the stamp
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Build metadata for both executables, and
+*                                    Info on the settings page
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 09.12.2026    Iaroslav Zaikin      SystemFaces: the faces Window.cpp named
 * ****************************************************************************
 */
 

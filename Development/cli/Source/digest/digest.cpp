@@ -7,6 +7,12 @@
 *
 * Comment: A file is hashed as the bytes on disk, read in binary: a digest that
 *          depended on a newline translation would name a file nobody holds.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

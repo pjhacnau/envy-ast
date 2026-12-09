@@ -8,6 +8,12 @@
 *
 * Comment: One row per catalogued guideline that detected_rules.inc does not
 *          list, sorted by ID: { id, class, reason }.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

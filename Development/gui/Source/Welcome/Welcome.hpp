@@ -6,18 +6,12 @@
 * Description: The project intake screen — the first thing anybody sees.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The standard and the plan can be chosen
-* 07.09.2026    Zaikin I.            Raw-source intake: the Options dialog and the run
-* 25.09.2026    Zaikin I.            The project root of a database run, offered and changeable
-* 25.09.2026    Zaikin I.            A plan committed above the sources keeps the project there
-* 25.09.2026    Zaikin I.            An unconfigured project is offered its checkout
-* 26.09.2026    Zaikin I.            The evidence report, asked for and answered
-* 18.10.2026    Zaikin I.            A path holding a space or a non-ASCII character, said
-* 29.11.2026    Zaikin I.            The column's height asked of the window; the next step
-* beckons
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
+*                                    dialog's own plan, a visible caret
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

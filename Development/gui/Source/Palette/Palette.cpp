@@ -10,11 +10,10 @@
 *   screens that needs Dear ImGui.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The syntax table, kept apart from the accents
-* 10.09.2026    Zaikin I.            Visual Studio's own values in it
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

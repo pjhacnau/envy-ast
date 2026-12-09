@@ -6,6 +6,12 @@
 * Description: Detectors for the MISRA C++:2023 guidelines about allocation and
 *              ownership, and for the algorithm results that must not be
 *              dropped.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

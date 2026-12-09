@@ -6,6 +6,12 @@
 * Description: How a numeric constant is written — its base, its digits and its
 *              suffix — read from the spelling, for the two layers that judge
 *              it.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

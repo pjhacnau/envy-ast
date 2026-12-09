@@ -11,13 +11,13 @@
 *   window size on every frame.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The project page's own dialog, drawn after the pane
-* 26.09.2026    Zaikin I.            The evidence report: asked for, run, and answered
-* 28.11.2026    Zaikin I.            Zoom: Ctrl with the wheel, =, - and 0; the caption scales
-* 29.11.2026    Zaikin I.            The caption: the mark and a quieter name, no version
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: the project page's bar, caption,
+*                                    chips, tree and footer
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast; the caption
+*                                    draws no mark
 * ****************************************************************************
 */
 

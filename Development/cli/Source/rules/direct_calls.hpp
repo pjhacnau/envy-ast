@@ -5,6 +5,12 @@
 * Name: direct_calls.hpp
 * Description: The functions a function body calls by name, as Rule 17.2 and
 *              MISRA C++ Rule 8.2.10 count a call.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

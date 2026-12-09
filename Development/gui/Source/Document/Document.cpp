@@ -6,12 +6,10 @@
 * Description: Dates and paths, as a compliance document spells them.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 16.09.2026    Zaikin I.            Draft
-* 25.09.2026    Zaikin I.            A relative path is taken against the root
-* 25.09.2026    Zaikin I.            Lexical, and the one spelling of a record's file
-* 26.09.2026    Zaikin I.            Year 0000 is not a date, as the analyser reads one
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

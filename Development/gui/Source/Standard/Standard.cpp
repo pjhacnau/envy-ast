@@ -6,14 +6,12 @@
 * Description: Drawing the standard-and-plan window.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 10.09.2026    Zaikin I.            Draft
-* 25.09.2026    Zaikin I.            The plans on offer read again when the project root moves
-* 29.11.2026    Zaikin I.            GOST R 71207-2024 no longer listed
-* 29.11.2026    Zaikin I.            Step digits on the heading's baseline; the project's own
-*                                    plan first, the shipped ones labelled Built-in; the
-*                                    dialog as tall as its columns
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
+*                                    dialog's own plan, a visible caret
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

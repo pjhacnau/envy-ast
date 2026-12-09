@@ -7,11 +7,12 @@
 *              pipeline would use to repeat it.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 12.09.2026    Zaikin I.            Draft
-* 26.09.2026    Zaikin I.            The evidence report: asked for here, and stated
-* 29.11.2026    Zaikin I.            Info: the viewer's build, and the analyser's from --version
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Build metadata for both executables, and
+*                                    Info on the settings page
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

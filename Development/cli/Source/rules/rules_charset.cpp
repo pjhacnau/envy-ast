@@ -5,6 +5,12 @@
 * Name: rules_charset.cpp
 * Description: Detectors for MISRA C:2025 chapter 4 (Character sets and lexical
 *              conventions) — how characters are spelled in the source.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

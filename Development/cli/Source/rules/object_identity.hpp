@@ -5,6 +5,12 @@
 * Name: object_identity.hpp
 * Description: Whether two lvalues written in one expression designate the same
 *              object, decided from how they are written.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

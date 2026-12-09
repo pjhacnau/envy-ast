@@ -9,6 +9,14 @@
 *
 * Comment: Chapter 2's other rules ask whether a *name* is used anywhere, and
 *          live on the System layer (rules_unused.cpp and rules_system.cpp).
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
+*                                    each use, and name the macro chain
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

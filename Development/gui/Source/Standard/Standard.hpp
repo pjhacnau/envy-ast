@@ -7,11 +7,12 @@
 *              then the plan.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 10.09.2026    Zaikin I.            Draft
-* 25.09.2026    Zaikin I.            Retarget: the plans on offer, for another project root
-* 29.11.2026    Zaikin I.            Wanted: the height the dialog needs, for the host window
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
+*                                    dialog's own plan, a visible caret
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

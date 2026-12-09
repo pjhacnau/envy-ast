@@ -6,15 +6,12 @@
 * Description: Drawing the project page.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 08.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The finding detail, and the layout it opens
-* 12.09.2026    Zaikin I.            The settings page, and the way in to it
-* 26.09.2026    Zaikin I.            The evidence report, asked for from two pages
-* 28.11.2026    Zaikin I.            The settings button carries the system's gear icon;
-*                                    short of room, the page drops what is secondary
-* 29.11.2026    Zaikin I.            One-height bar, short verdict, a familiar tree, footer kept
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: the project page's bar, caption,
+*                                    chips, tree and footer
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

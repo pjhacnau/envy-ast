@@ -5,6 +5,12 @@
 * Name: rules_cpp_special.cpp
 * Description: MISRA C++:2023 Rule 15.0.1 (R415) — a class must provide a
 *              coherent set of special member functions.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

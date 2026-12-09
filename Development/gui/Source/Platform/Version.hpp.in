@@ -10,10 +10,12 @@
 *   result into the build tree, where Platform.hpp includes it as <Version.hpp>.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 29.11.2026    Zaikin I.            The compiler's version, for the settings page's Info
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Build metadata for both executables, and
+*                                    Info on the settings page
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

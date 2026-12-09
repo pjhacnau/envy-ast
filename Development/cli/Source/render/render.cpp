@@ -7,6 +7,14 @@
 *              and Statement 1 -- Statements 2 and 3, where each part is found
 *              and the sign-off, Schedules A to E, an appendix per standard
 *              read, and the furniture every page carries.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      State MISRA C:2025's published size beside
+*                                    the catalog's
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

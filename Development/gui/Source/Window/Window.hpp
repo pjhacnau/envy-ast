@@ -10,11 +10,14 @@
 *   EndFrame drive one frame from App::Run().
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 28.11.2026    Zaikin I.            Zoom: the whole frame drawn larger, within limits
-* 29.11.2026    Zaikin I.            FitHeight: the window opens at its content's height
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
+*                                    dialog's own plan, a visible caret
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 09.12.2026    Iaroslav Zaikin      InstallFrame and PlaceCaption, one file
+*                                    per system
 * ****************************************************************************
 */
 

@@ -6,6 +6,12 @@
 * Description: Detectors for the MISRA C++:2023 guidelines that constrain casts,
 *              class declarations and overloads — the ones with no MISRA C rule
 *              to ride on.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

@@ -5,6 +5,14 @@
 * Name: rule_reporter.hpp
 * Description: Internal helper that turns a detected rule breach into a stored
 *              Violation, shared by the AST and preprocessor detectors.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
+*                                    each use, and name the macro chain
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

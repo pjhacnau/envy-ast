@@ -10,6 +10,12 @@
 * Comment: The facts are collected in rules_system.cpp, which also holds the
 *          MISRA C engine; run_system_rules partitions them by language and
 *          hands the C++ ones here.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

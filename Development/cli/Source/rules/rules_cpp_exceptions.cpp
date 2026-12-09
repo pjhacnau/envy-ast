@@ -6,6 +6,12 @@
 * Description: Detectors for the MISRA C++:2023 exception-handling guidelines,
 *              together with the expression and library rules that share no node
 *              with any MISRA C detector.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

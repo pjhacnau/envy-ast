@@ -9,6 +9,12 @@
 * Comment: The guideline is classified Undecidable, and what cannot be decided
 *          is every way another function can reach the object: a pointer, a
 *          reference, a callee writing through its parameter.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

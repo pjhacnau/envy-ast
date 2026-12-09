@@ -7,6 +7,12 @@
 *              the catalogs hold. Hand-written.
 *
 * Comment: One row per chapter: { standard, directive group, number, label }.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

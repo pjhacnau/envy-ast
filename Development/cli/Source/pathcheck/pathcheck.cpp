@@ -5,6 +5,12 @@
 * Name: pathcheck.cpp
 * Description: Telling which paths hold a space or a character outside ASCII,
 *              and the one warning that says so.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

@@ -5,6 +5,12 @@
 * Name: rules_controlflow.cpp
 * Description: Detectors for MISRA C:2025 chapter 15 (Control flow) — the
 *              if/for/while/do and goto constructs.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

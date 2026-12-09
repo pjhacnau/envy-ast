@@ -8,6 +8,16 @@
 * Comment: One ClangTool run per translation unit, so a single parse failure is
 *          isolated, reported, and reflected in the result without aborting the
 *          rest of the run.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Parse a unit for the target its compiler's
+*                                    name states; refuse driver errors
+* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
+*                                    each use, and name the macro chain
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

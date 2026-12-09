@@ -11,6 +11,12 @@
 *   dialogs are delegated to zenity or kdialog when one is installed, and a
 *   document goes to xdg-open; nothing is linked for either.
 *
+* ----------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 09.12.2026    Peter Howard         Draft                    #1
+* 09.12.2026    Iaroslav Zaikin      Linux alone; a run directory of its own;
+*                                    no pipe end left open
 * ****************************************************************************
 */
 

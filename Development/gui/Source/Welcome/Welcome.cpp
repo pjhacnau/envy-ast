@@ -11,20 +11,13 @@
 *   segments.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The standard and the plan can be chosen
-* 10.09.2026    Zaikin I.            Only the drop zone and the plan; a real progress bar
-* 25.09.2026    Zaikin I.            The project root of a database run, offered and changeable
-* 25.09.2026    Zaikin I.            A plan committed above the sources keeps the project there
-* 25.09.2026    Zaikin I.            An unconfigured project is offered its checkout
-* 26.09.2026    Zaikin I.            The evidence report, asked for and answered
-* 18.10.2026    Zaikin I.            A path holding a space or a non-ASCII character, said
-* 29.11.2026    Zaikin I.            The window as tall as the column; paths relative, in full
-*                                    on hover; the root row on one baseline; the next step
-*                                    beckons until pressed
-* 30.11.2026    Zaikin I.            The raw-source dialogs open in sequence, not together
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
+*                                    dialog's own plan, a visible caret
+* 30.11.2026    Iaroslav Zaikin      Fix raw source dialog sequencing
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

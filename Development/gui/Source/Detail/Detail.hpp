@@ -7,12 +7,12 @@
 *              and what a reviewer may do about it.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 10.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            Advisory disapplies, Required deviates
-* 11.09.2026    Zaikin I.            The extract can be selected and copied
-* 29.11.2026    Zaikin I.            The deviation record a finding is covered by, shown
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: the covering deviation record,
+*                                    relative paths, evidence answer redrawn
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

@@ -6,6 +6,12 @@
 * Description: The two dates a compliance document carries — the date a
 *              deviation was approved, and the date the document is issued —
 *              read and printed the way this product spells a date.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

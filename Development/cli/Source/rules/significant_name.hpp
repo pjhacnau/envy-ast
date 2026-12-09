@@ -9,6 +9,12 @@
 * Comment: Rules 5.1, 5.2, 5.4 and 5.5 all say the same thing about different
 *          kinds of name: two identifiers must be distinct "within the limits
 *          imposed by the implementation".
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

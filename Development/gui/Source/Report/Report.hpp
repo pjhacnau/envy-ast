@@ -6,11 +6,12 @@
 * Description: What one analyser run said, read back from the files it wrote.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 08.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            A proposed deviation told apart from an approved one
-* 29.11.2026    Zaikin I.            Which record a suppression is, read from its properties
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: the covering deviation record,
+*                                    relative paths, evidence answer redrawn
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

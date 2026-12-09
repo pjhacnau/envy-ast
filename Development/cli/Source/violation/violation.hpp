@@ -7,6 +7,14 @@
 *
 * Comment: One Violation is one rule broken at one source location. This is the
 *          user-facing and internal term for a diagnostic.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
+*                                    each use, and name the macro chain
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

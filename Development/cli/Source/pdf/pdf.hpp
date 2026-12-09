@@ -5,6 +5,12 @@
 * Name: pdf.hpp
 * Description: envy-ast's own PDF writer: pages of drawing operators, embedded
 *              subset fonts, outlines and internal links, written as PDF/A-2b.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

@@ -7,6 +7,14 @@
 *
 * Comment: The catalog is *data*, kept out of the binary so it can be revised
 *          without a rebuild.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      State MISRA C:2025's published size beside
+*                                    the catalog's
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

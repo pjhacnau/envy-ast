@@ -5,6 +5,12 @@
 * Name: rules_generic.cpp
 * Description: Detectors for MISRA C:2025 chapter 23 (Generic selections) — the
 *              discipline the C11 _Generic construct is to be used under.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

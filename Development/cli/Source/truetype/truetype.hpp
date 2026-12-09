@@ -5,6 +5,12 @@
 * Name: truetype.hpp
 * Description: Reading a TrueType font, and cutting a GID-preserving subset of
 *              it for embedding in the evidence PDF.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

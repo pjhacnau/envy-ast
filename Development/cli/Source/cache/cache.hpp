@@ -9,6 +9,12 @@
 * Comment: Every run re-parses every unit, changed or not, and for the CI use
 *          this tool is built for that is the largest piece of wasted work — it
 *          grows with the customer's codebase rather than with ours.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

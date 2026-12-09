@@ -6,16 +6,12 @@
 * Description: Drawing one finding in full.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 10.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            A record found whichever way it names its guideline
-* 10.09.2026    Zaikin I.            Advisory disapplies, Required deviates
-* 11.09.2026    Zaikin I.            The extract can be selected and copied
-* 25.09.2026    Zaikin I.            A record anchors its file relative to the project
-* 25.09.2026    Zaikin I.            An edited record keeps its guideline's spelling
-* 25.09.2026    Zaikin I.            A record with no relative form says it holds only here
-* 29.11.2026    Zaikin I.            The covering record shown; paths relative; Copy sized
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: the covering deviation record,
+*                                    relative paths, evidence answer redrawn
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

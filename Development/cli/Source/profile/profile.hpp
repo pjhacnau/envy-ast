@@ -5,6 +5,14 @@
 * Name: profile.hpp
 * Description: The guideline re-categorization plan — what a project calls a
 *              profile, and what MISRA Compliance 2020 §5.1 calls a plan.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
+*                                    each use, and name the macro chain
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

@@ -7,12 +7,12 @@
 *              document it wrote to the system's own viewer.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 26.09.2026    Zaikin I.            Draft
-* 26.09.2026    Zaikin I.            No run while the last document cannot be deleted
-* 18.10.2026    Zaikin I.            The project's name, asked for like the rest
-* 29.11.2026    Zaikin I.            The answer redrawn: its state, what the run wrote, actions
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: the covering deviation record,
+*                                    relative paths, evidence answer redrawn
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

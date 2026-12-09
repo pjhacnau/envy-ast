@@ -6,16 +6,10 @@
 * Description: Drawing the plan editor and the record schedule.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 16.09.2026    Zaikin I.            Draft
-* 16.09.2026    Zaikin I.            Built out to the design: the findings
-*                                    column and the foot of the list, the
-*                                    document block, the verdict band, and the
-*                                    record schedule in six columns
-* 26.09.2026    Zaikin I.            The tab-separated schedule withdrawn: the
-*                                    record page asks for the evidence report,
-*                                    whose Schedule B the analyser writes
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

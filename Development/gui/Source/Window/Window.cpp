@@ -6,13 +6,15 @@
 * Description: Host window implementation (GLFW + Vulkan + ImGui).
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 17.09.2026    Zaikin I.            ENVY_AST_UI_SCALE, so the interface can be
-*                                    photographed at a size the screen cannot
-*                                    otherwise give it
-* 29.11.2026    Zaikin I.            Opens at its content's height; a caret in both themes
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
+*                                    dialog's own plan, a visible caret
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 09.12.2026    Peter Howard         Linux (Ubuntu 24.04)     #1
+* 09.12.2026    Iaroslav Zaikin      No conditional on the system: the frame
+*                                    and the faces moved out
 * ****************************************************************************
 */
 

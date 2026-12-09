@@ -6,13 +6,10 @@
 * Description: Reading and writing the project's deviation records.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 10.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The rest of the document kept, not rebuilt
-* 25.09.2026    Zaikin I.            Anchors written relative, found normalised
-* 25.09.2026    Zaikin I.            `..` anchors; Write finds by the full reference
-* 28.11.2026    Zaikin I.            No $schema supplied; one the file carries is kept
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

@@ -12,6 +12,10 @@
 *   the one CMake compiles on Windows alone; Window_x11.cpp is its Linux
 *   counterpart, and Window.cpp carries no conditional on the system.
 *
+* ----------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 09.12.2026    Iaroslav Zaikin      Draft
 * ****************************************************************************
 */
 

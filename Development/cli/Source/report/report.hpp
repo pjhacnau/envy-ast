@@ -7,6 +7,12 @@
 *
 * Comment: Exported reports are the stable public contract. SARIF is the CI
 *          integration path; HTML is for human review.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

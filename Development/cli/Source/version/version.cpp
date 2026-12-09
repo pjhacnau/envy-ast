@@ -5,6 +5,14 @@
 * Name: version.cpp
 * Description: The name, the two versions and the build's own facts, read from
 *              the headers the build generates.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Build metadata for both executables, and
+*                                    Info on the settings page
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

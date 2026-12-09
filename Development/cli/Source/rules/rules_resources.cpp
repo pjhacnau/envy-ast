@@ -9,6 +9,14 @@
 * Comment: Every rule in the chapter but 22.13 is classified Undecidable/System
 *          — it asks what happens to a resource over the life of the program,
 *          which no single translation unit settles.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
+*                                    each use, and name the macro chain
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

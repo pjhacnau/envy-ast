@@ -8,6 +8,12 @@
 * Comment: The only file in the project allowed to include <windows.h>, and one
 *          of the only ones allowed a '#ifdef _WIN32' — which it does not need,
 *          because CMake compiles this file only on Windows.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

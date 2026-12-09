@@ -6,12 +6,12 @@
 * Description: Reading and writing the project's plan.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 10.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The plans this installation ships
-* 28.11.2026    Zaikin I.            No $schema supplied; one the file carries is kept
-* 29.11.2026    Zaikin I.            The project's own plan offered first, written or not
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
+*                                    dialog's own plan, a visible caret
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

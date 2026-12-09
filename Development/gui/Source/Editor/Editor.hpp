@@ -7,11 +7,10 @@
 *              edits — and the records that go with it.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 16.09.2026    Zaikin I.            Draft
-* 26.09.2026    Zaikin I.            The tab-separated schedule withdrawn for the evidence
-* report
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

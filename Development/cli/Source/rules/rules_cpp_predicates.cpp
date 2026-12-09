@@ -11,6 +11,12 @@
 * Comment: Rule 28.3.1 is classified Undecidable, and the undecidable half is
 *          the one every rule about persistent side effects has: what a call
 *          does.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

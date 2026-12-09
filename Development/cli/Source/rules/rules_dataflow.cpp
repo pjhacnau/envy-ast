@@ -9,6 +9,12 @@
 * Comment: The second of the two flow capabilities, and a different question
 *          from the first. rules_reachability.cpp asks whether a statement can
 *          be reached, which is a property of the graph alone.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

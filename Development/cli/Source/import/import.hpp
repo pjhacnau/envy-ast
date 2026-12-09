@@ -5,6 +5,12 @@
 * Name: import.hpp
 * Description: Deriving a compilation database from MSBuild project files
 *              (.vcxproj) and solutions (.sln).
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

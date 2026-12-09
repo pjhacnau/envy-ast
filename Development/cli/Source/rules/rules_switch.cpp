@@ -6,6 +6,12 @@
 * Description: Detectors for MISRA C:2025 chapter 16 (Switch statements), and
 *              MISRA C++:2023 Rule 9.4.2, which states the same chapter as one
 *              rule.
+*
+* ------------------------------------------------------------------------------
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 ********************************************************************************
 */
 

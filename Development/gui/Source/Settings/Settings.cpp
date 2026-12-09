@@ -6,14 +6,12 @@
 * Description: Drawing the settings page.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 12.09.2026    Zaikin I.            Draft
-* 25.09.2026    Zaikin I.            The project root, named in full; the CI step runs from it
-* 25.09.2026    Zaikin I.            The CI step names the database as the run does
-* 26.09.2026    Zaikin I.            The evidence report: asked for here, and stated
-* 18.10.2026    Zaikin I.            The project's name, among what the document was told
-* 29.11.2026    Zaikin I.            Info: the viewer's build, and the analyser's from --version
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Build metadata for both executables, and
+*                                    Info on the settings page
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

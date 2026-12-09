@@ -6,14 +6,12 @@
 * Description: The project page — the tree, the metrics, and what was found.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 08.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The finding detail, and the layout it opens
-* 12.09.2026    Zaikin I.            The settings page, and the way in to it
-* 15.09.2026    Zaikin I.            The bar and the panel under it share one edge
-* 26.09.2026    Zaikin I.            The evidence report, asked for from the page
-* 29.11.2026    Zaikin I.            One height for the bar; a familiar tree; Deviated alone
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 30.11.2026    Iaroslav Zaikin      Viewer: the project page's bar, caption,
+*                                    chips, tree and footer
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 

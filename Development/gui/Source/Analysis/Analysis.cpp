@@ -11,14 +11,10 @@
 *   argument.
 *
 * ----------------------------------------------------------------------------
-* Change history:
-* Date        | Author             | Change
-* 07.09.2026    Zaikin I.            Draft
-* 10.09.2026    Zaikin I.            The project's deviation records, passed to every run
-* 10.09.2026    Zaikin I.            The chosen plan, passed to every run
-* 10.09.2026    Zaikin I.            How far the run has got, as the analyser reports it
-* 25.09.2026    Zaikin I.            A database run is started in the project root it is given
-* 26.09.2026    Zaikin I.            The run that asks for the compliance evidence
+* История изменений:
+* Дата        | Автор              | Описание изменения     | Issue, PR |
+* 29.11.2026    Iaroslav Zaikin      Draft
+* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
 * ****************************************************************************
 */
 
