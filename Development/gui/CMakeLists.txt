@@ -96,6 +96,25 @@ set(CMAKE_CXX_EXTENSIONS        OFF)
 add_compile_options($<$<C_COMPILER_ID:MSVC>:/utf-8> $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 
 # -----------------------------------------------------------------------------
+# Systems: Windows and Linux, one platform file and one window-frame file each
+# (see the source list). Anywhere else there is nothing to compile them from,
+# and the link would fail naming Platform.hpp's functions; said here instead.
+# GCC 12's libstdc++ lacks C++23 parts the sources use (Ubuntu 22.04 ships 12).
+# -----------------------------------------------------------------------------
+if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Windows|Linux)$")
+    message(FATAL_ERROR "envy-ast-ui builds on Windows and Linux; ${CMAKE_SYSTEM_NAME} has no "
+                        "platform implementation.")
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+    message(FATAL_ERROR "envy-ast-ui needs GCC 13 or later (found ${CMAKE_CXX_COMPILER_VERSION}).")
+endif()
+
+# On Linux the toolchain's runtime is linked in, as the analyser's is. X11 and
+# the Vulkan loader are not linked at all: GLFW and volk open them at run time.
+add_link_options($<$<PLATFORM_ID:Linux>:-static-libstdc++> $<$<PLATFORM_ID:Linux>:-static-libgcc>)
+
+# -----------------------------------------------------------------------------
 # Where the repository is, from where this file is.
 #
 # One component per directory under Development/, so this CMakeLists owns
@@ -143,9 +162,6 @@ set(ENVY_AST_UI_GLAZE_INCLUDE "${ENVY_AST_UI_THIRD_PARTY}/glaze/include")
 if(WIN32)
     set(ENVY_AST_UI_PLATFORM "windows")
     set(ENVY_AST_UI_PLATFORM_NAME "Windows")
-elseif(APPLE)
-    set(ENVY_AST_UI_PLATFORM "macos")
-    set(ENVY_AST_UI_PLATFORM_NAME "macOS")
 else()
     set(ENVY_AST_UI_PLATFORM "linux")
     set(ENVY_AST_UI_PLATFORM_NAME "Linux")
@@ -171,7 +187,7 @@ configure_file("${CMAKE_SOURCE_DIR}/Source/Platform/Version.hpp.in"
 # incremental build after it, so Source/Platform/BuildStamp.cmake runs once here,
 # for the header to exist before anything compiles, and again as a step the
 # executable waits for. It rewrites the header only when the day or the commit
-# has changed, and only Platform_win32.cpp includes it, so that is all it ever
+# has changed, and only the platform file includes it, so that is all it ever
 # recompiles. No git, or no repository, is "unknown", never an error.
 # -----------------------------------------------------------------------------
 find_package(Git QUIET)
@@ -292,6 +308,10 @@ set(ENVY_AST_UI_SOURCES
     Source/main.cpp
     Source/App/App.cpp
     Source/Window/Window.cpp
+    # The window's native frame and the platform module: one file per system,
+    # chosen here rather than by #ifdef, as the analyser chooses its own.
+    $<$<PLATFORM_ID:Windows>:Source/Window/Window_win32.cpp>
+    $<$<PLATFORM_ID:Linux>:Source/Window/Window_x11.cpp>
     Source/Ui/Ui.cpp
     Source/Welcome/Welcome.cpp
     Source/Options/Options.cpp
@@ -311,7 +331,8 @@ set(ENVY_AST_UI_SOURCES
     Source/Detail/Detail.cpp
     Source/Evidence/Evidence.cpp
     Source/Palette/Palette.cpp
-    $<IF:$<PLATFORM_ID:Windows>,Source/Platform/Platform_win32.cpp,Source/Platform/Platform_posix.cpp>
+    $<$<PLATFORM_ID:Windows>:Source/Platform/Platform_win32.cpp>
+    $<$<PLATFORM_ID:Linux>:Source/Platform/Platform_linux.cpp>
     $<$<PLATFORM_ID:Windows>:${ENVY_AST_UI_GENERATED_DIR}/Platform_win32.rc>)
 
 add_executable(envy-ast-ui ${ENVY_AST_UI_SOURCES} ${ENVY_AST_UI_THIRD_PARTY_SOURCES})
@@ -398,7 +419,7 @@ set(ENVY_AST_UI_ANALYSER_PATH
 set(ENVY_AST_UI_PROFILES_DIR "${ENVY_AST_REPO_ROOT}/Docs/Profiles")
 
 set_source_files_properties("${CMAKE_SOURCE_DIR}/Source/Platform/Platform_win32.cpp"
-                            "${CMAKE_SOURCE_DIR}/Source/Platform/Platform_posix.cpp"
+                            "${CMAKE_SOURCE_DIR}/Source/Platform/Platform_linux.cpp"
     PROPERTIES COMPILE_DEFINITIONS
     "ENVY_AST_UI_ANALYSER_PATH=\"${ENVY_AST_UI_ANALYSER_PATH}\"")
 

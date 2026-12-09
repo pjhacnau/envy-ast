@@ -1,20 +1,28 @@
 /*
-********************************************************************************
+******************************************************************************
 * © Iaroslav Zaikin, 2026
 *
-* Name: Platform_posix.cpp
-* Description: The POSIX (Linux, macOS) implementation of Platform.hpp.
+* Name: Platform_linux.cpp
+* Description: The Linux implementation of Platform.hpp.
 *
-* Comment: CMake compiles this file everywhere but Windows. Native dialogs are
-*          delegated to zenity or kdialog when one is installed, and the system
-*          opener is xdg-open (open on macOS); nothing is linked for them.
-********************************************************************************
+* Comment:
+*   CMake compiles this file on Linux only, as it compiles Platform_win32.cpp
+*   on Windows only; neither carries a conditional on the system. Native
+*   dialogs are delegated to zenity or kdialog when one is installed, and a
+*   document goes to xdg-open; nothing is linked for either.
+*
+* ****************************************************************************
 */
 
 #include "Platform.hpp"
 
 /* Rewritten by a step of every build; this is the one file that includes it. */
 #include <BuildStamp.hpp>
+
+#include <fcntl.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #include <array>
 #include <atomic>
@@ -30,15 +38,6 @@
 #include <thread>
 #include <vector>
 
-#include <fcntl.h>
-#include <sys/types.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
-#if defined(__APPLE__)
-#include <mach-o/dyld.h>
-#endif
-
 namespace envy_ast::ui
 {
     namespace
@@ -53,28 +52,10 @@ namespace envy_ast::ui
 
         std::filesystem::path module_path()
         {
-#if defined(__APPLE__)
-            uint32_t size = 0U;
-
-            _NSGetExecutablePath(nullptr, &size);
-
-            std::vector<char> buffer(size + 1U);
-
-            if (_NSGetExecutablePath(buffer.data(), &size) != 0)
-            {
-                return std::filesystem::path();
-            }
-
-            std::error_code error;
-            const auto      resolved = std::filesystem::canonical(buffer.data(), error);
-
-            return error ? std::filesystem::path(buffer.data()) : resolved;
-#else
             std::error_code error;
             const auto      resolved = std::filesystem::read_symlink("/proc/self/exe", error);
 
             return error ? std::filesystem::path() : resolved;
-#endif
         }
 
         bool on_path(const char* program)
@@ -86,7 +67,7 @@ namespace envy_ast::ui
                 return false;
             }
 
-            const std::string all = path;
+            const std::string all  = path;
             std::size_t       from = 0U;
 
             while (from <= all.size())
@@ -119,7 +100,11 @@ namespace envy_ast::ui
         {
             int pipes[2];
 
-            if (::pipe(pipes) != 0)
+            /* Close-on-exec, as Process::Start's pipes are: a child started by
+               another thread meanwhile must not inherit this write end, or the
+               read below would wait for that child too. dup2 in our own child
+               clears the flag on the copy it makes. */
+            if (::pipe2(pipes, O_CLOEXEC) != 0)
             {
                 return false;
             }
@@ -225,25 +210,40 @@ namespace envy_ast::ui
 
     std::filesystem::path Platform::FontDir()
     {
-        static const char* const candidates[] = {
-#if defined(__APPLE__)
-            "/System/Library/Fonts/Supplemental", "/Library/Fonts",
-#endif
-            "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu",
-            "/usr/share/fonts/TTF"
-        };
+        /* Where the distributions keep DejaVu: Debian and Ubuntu, Fedora, Arch,
+           and the plain layout of the rest. The first that holds the body face
+           is the answer; a directory that exists without it would leave every
+           face to fall back. Fedora keeps the monospaced cut in a directory of
+           its own, and there the body face stands in for it. */
+        static const char* const candidates[] = { "/usr/share/fonts/truetype/dejavu",
+                                                  "/usr/share/fonts/dejavu-sans-fonts",
+                                                  "/usr/share/fonts/TTF",
+                                                  "/usr/share/fonts/dejavu" };
 
         for (const char* const directory : candidates)
         {
-            std::error_code error;
+            const std::filesystem::path where(directory);
 
-            if (std::filesystem::is_directory(directory, error) && !error)
+            if (is_file(where / "DejaVuSans.ttf"))
             {
-                return std::filesystem::path(directory);
+                return where;
             }
         }
 
         return std::filesystem::path();
+    }
+
+    FontFaces Platform::SystemFaces()
+    {
+        FontFaces faces;
+
+        /* DejaVu carries Cyrillic and is on nearly every Linux desktop. It has
+           no icon font, so the controls draw their own glyphs. */
+        faces.body = { "DejaVuSans.ttf" };
+        faces.bold = { "DejaVuSans-Bold.ttf" };
+        faces.mono = { "DejaVuSansMono.ttf" };
+
+        return faces;
     }
 
     std::string Platform::Environment(const char* name)
@@ -260,27 +260,49 @@ namespace envy_ast::ui
 
     std::filesystem::path Platform::RunDir()
     {
+        /* One directory per process, as on Windows, but made by mkdtemp rather
+           than named after the process id. /tmp is shared by every user of the
+           machine: a name another user can work out is one they can create
+           first, as a directory of theirs or a link to one, and
+           create_directories accepts either without a word. mkdtemp makes a new
+           directory only this user can enter, under a name nobody chose in
+           advance, or fails. Made once and kept; made again only when something
+           has removed it since. */
+        static std::mutex            guard;
+        static std::filesystem::path made;
+
+        const std::lock_guard<std::mutex> lock(guard);
+
         std::error_code error;
 
-        const std::filesystem::path base = std::filesystem::temp_directory_path(error);
+        if (!made.empty() && std::filesystem::is_directory(made, error) && !error)
+        {
+            return made;
+        }
 
-        if (error)
+        /* The session's runtime directory first: it is this user's alone. */
+        std::filesystem::path base = FromUtf8(Environment("XDG_RUNTIME_DIR"));
+
+        if (base.empty() || !std::filesystem::is_directory(base, error) || error)
+        {
+            base = std::filesystem::temp_directory_path(error);
+
+            if (error)
+            {
+                return std::filesystem::path();
+            }
+        }
+
+        std::string pattern = ToUtf8(base / "envy-ast-ui-XXXXXX");
+
+        if (::mkdtemp(pattern.data()) == nullptr)
         {
             return std::filesystem::path();
         }
 
-        /* One directory per process; see the Windows implementation. */
-        const std::filesystem::path where =
-            base / ("envy-ast-ui-" + std::to_string(static_cast<long>(::getpid())));
+        made = FromUtf8(pattern);
 
-        std::filesystem::create_directories(where, error);
-
-        if (error)
-        {
-            return std::filesystem::path();
-        }
-
-        return where;
+        return made;
     }
 
     std::filesystem::path Platform::Resolve(const std::filesystem::path& relative)
@@ -364,7 +386,8 @@ namespace envy_ast::ui
         return std::filesystem::path(text);
     }
 
-    bool Platform::SameName(const std::filesystem::path& one, const std::filesystem::path& other)
+    bool Platform::SameName(const std::filesystem::path& one,
+                            const std::filesystem::path& other)
     {
         return one.native() == other.native();
     }
@@ -410,11 +433,7 @@ namespace envy_ast::ui
 
     bool Platform::OpenWithSystem(const std::filesystem::path& path, std::string& problem)
     {
-#if defined(__APPLE__)
-        const char* const opener = "open";
-#else
         const char* const opener = "xdg-open";
-#endif
 
         if (!on_path(opener))
         {
@@ -465,10 +484,9 @@ namespace envy_ast::ui
         std::string output;
         int         status = 0;
 
-        if (!on_path("zenity") ||
-            !run_capture({ "zenity", "--info", "--no-markup", "--title=" + title,
-                           "--text=" + message },
-                         output, status))
+        if (!on_path("zenity") || !run_capture({ "zenity", "--info", "--no-markup",
+                                                 "--title=" + title, "--text=" + message },
+                                               output, status))
         {
             std::fprintf(stderr, "%s: %s\n", title.c_str(), message.c_str());
         }
@@ -494,9 +512,9 @@ namespace envy_ast::ui
         std::string quote_argument(const std::string& argument)
         {
             const bool plain =
-                !argument.empty() &&
-                (argument.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                                            "0123456789_-+=./:,@%") == std::string::npos);
+                !argument.empty() && (argument.find_first_not_of(
+                                          "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                                          "0123456789_-+=./:,@%") == std::string::npos);
 
             return plain ? argument : shell_quote(argument);
         }
@@ -504,16 +522,16 @@ namespace envy_ast::ui
 
     struct Process::State
     {
-        pid_t             child   = -1;      ///< The process.
-        int               reading = -1;      ///< Our end of its standard-output pipe.
-        int               failing = -1;      ///< Our end of its standard-error pipe, or -1.
-        std::thread       reader;            ///< Drains standard output.
-        std::thread       errors;            ///< Drains standard error, when there are two.
-        std::mutex        guard;             ///< Protects both buffers below.
-        std::string       collected;         ///< Standard output not yet taken.
-        std::string       diagnostics;       ///< Standard error not yet taken.
-        std::atomic<bool> finished{ false }; ///< Set when BOTH pipes have reached their end.
-        std::atomic<int32_t> code{ -1 };     ///< The child's exit code.
+        pid_t                child   = -1;      ///< The process.
+        int                  reading = -1;      ///< Our end of its standard-output pipe.
+        int                  failing = -1;      ///< Our end of its standard-error pipe, or -1.
+        std::thread          reader;            ///< Drains standard output.
+        std::thread          errors;            ///< Drains standard error, when there are two.
+        std::mutex           guard;             ///< Protects both buffers below.
+        std::string          collected;         ///< Standard output not yet taken.
+        std::string          diagnostics;       ///< Standard error not yet taken.
+        std::atomic<bool>    finished{ false }; ///< Set when BOTH pipes have reached their end.
+        std::atomic<int32_t> code{ -1 };        ///< The child's exit code.
     };
 
     namespace
@@ -608,7 +626,7 @@ namespace envy_ast::ui
 
         // Everything the child needs is built before the fork: only
         // async-signal-safe calls may follow it in a threaded process.
-        const std::string        program = Platform::ToUtf8(exe);
+        const std::string        program   = Platform::ToUtf8(exe);
         const std::string        directory = Platform::ToUtf8(working);
         std::vector<std::string> storage;
 
@@ -646,6 +664,12 @@ namespace envy_ast::ui
             {
                 ::close(err[0]);
                 ::close(err[1]);
+            }
+
+            if (report[0] >= 0)
+            {
+                ::close(report[0]);
+                ::close(report[1]);
             }
 
             problem = "could not start " + program;

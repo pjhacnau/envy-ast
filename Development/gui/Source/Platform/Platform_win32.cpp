@@ -199,6 +199,32 @@ namespace envy_ast::ui
         return where;
     }
 
+    FontFaces Platform::SystemFaces()
+    {
+        FontFaces faces;
+
+        /* Segoe UI first, then the two faces that have shipped with Windows
+           since long before it. All three carry Cyrillic; the built-in ImGui
+           font does not, which is what makes this a fallback chain rather than
+           a preference. Segoe UI Variable is deliberately absent: ImGui
+           rasterizes with stb_truetype, which has no variable-font support. */
+        faces.body = { "segoeui.ttf", "tahoma.ttf", "arial.ttf" };
+
+        /* Segoe UI Bold ships beside the regular cut on every Windows since
+           Vista, and when it is missing the regular face stands in. */
+        faces.bold = { "segoeuib.ttf" };
+
+        /* Consolas, and not CascadiaCode.ttf: the latter ships with Windows
+           Terminal rather than with Windows, so a copy in the font directory is
+           a leftover that a reinstall removes. */
+        faces.mono = { "consola.ttf" };
+
+        /* Segoe Fluent Icons on Windows 11, Segoe MDL2 Assets on Windows 10. */
+        faces.icon = { "SegoeIcons.ttf", "segmdl2.ttf" };
+
+        return faces;
+    }
+
     std::string Platform::Environment(const char* name)
     {
         if ((name == nullptr) || (name[0] == '\0'))

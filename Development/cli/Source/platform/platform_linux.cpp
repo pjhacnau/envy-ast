@@ -2,51 +2,37 @@
 ********************************************************************************
 * © Iaroslav Zaikin, 2026
 *
-* Name: platform_posix.cpp
-* Description: The POSIX (Linux, macOS) implementation of platform.hpp.
+* Name: platform_linux.cpp
+* Description: The Linux implementation of platform.hpp.
 *
-* Comment: CMake compiles this file everywhere but Windows.
+* Comment: CMake compiles this file on Linux only, as it compiles
+*          platform_win32.cpp on Windows only; neither carries a conditional on
+*          the system. Another system is another file beside these two.
 ********************************************************************************
 */
 
 #include "platform.hpp"
 
-#include <csetjmp>
 #include <csignal>
 #include <ctime>
+#include <setjmp.h> /* sigsetjmp / siglongjmp: POSIX, not in <csetjmp> */
+#include <signal.h> /* sigaction / sigaltstack */
+#include <time.h>   /* localtime_r */
 #include <unistd.h>
 
-#include <algorithm>
-#include <cstdlib>
 #include <memory>
 #include <string>
 #include <vector>
-
-#if defined(__APPLE__)
-#include <mach-o/dyld.h>
-#endif
 
 namespace envy_ast
 {
     std::filesystem::path executable_path()
     {
-#if defined(__APPLE__)
-        uint32_t size = 0U;
-
-        _NSGetExecutablePath(nullptr, &size);
-
-        std::vector<char> buffer(size + 1U);
-
-        if (_NSGetExecutablePath(buffer.data(), &size) != 0)
-        {
-            return std::filesystem::path();
-        }
-
-        std::error_code error;
-        const auto      resolved = std::filesystem::canonical(buffer.data(), error);
-
-        return error ? std::filesystem::path(buffer.data()) : resolved;
-#else
+        /*
+         *   readlink truncates rather than failing when the buffer is too small,
+         *   so the buffer grows until the answer fits, as GetModuleFileNameW's
+         *   does on Windows and for the same reason.
+         */
         std::vector<char> buffer(4096U);
 
         for (;;)
@@ -60,7 +46,8 @@ namespace envy_ast
 
             if (static_cast<std::size_t>(written) < buffer.size())
             {
-                return std::filesystem::path(std::string(buffer.data(), static_cast<std::size_t>(written)));
+                return std::filesystem::path(
+                    std::string(buffer.data(), static_cast<std::size_t>(written)));
             }
 
             if (buffer.size() >= (1U << 20U))
@@ -70,7 +57,6 @@ namespace envy_ast
 
             buffer.resize(buffer.size() * 2U);
         }
-#endif
     }
 
     namespace
@@ -103,10 +89,10 @@ namespace envy_ast
             {
                 constexpr std::size_t size = 1U << 16U;
 
-                memory           = std::make_unique<char[]>(size);
-                stack.ss_sp      = memory.get();
-                stack.ss_size    = size;
-                stack.ss_flags   = 0;
+                memory         = std::make_unique<char[]>(size);
+                stack.ss_sp    = memory.get();
+                stack.ss_size  = size;
+                stack.ss_flags = 0;
 
                 if (sigaltstack(&stack, nullptr) != 0)
                 {
@@ -133,7 +119,7 @@ namespace envy_ast
                 sigemptyset(&action.sa_mask);
                 action.sa_flags = SA_ONSTACK | SA_NODEFER;
 
-                for (const int number : {SIGSEGV, SIGBUS, SIGFPE, SIGILL})
+                for (const int number : { SIGSEGV, SIGBUS, SIGFPE, SIGILL })
                 {
                     sigaction(number, &action, nullptr);
                 }
@@ -160,6 +146,8 @@ namespace envy_ast
 
         if (sigsetjmp(recovery, 1) != 0)
         {
+            /* The platform fault code here is the signal's number (SIGSEGV is
+               11), where Windows reports its exception code. */
             t_recovery = previous;
             fault      = static_cast<uint32_t>(t_signal);
 

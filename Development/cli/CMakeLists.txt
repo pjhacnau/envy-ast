@@ -67,6 +67,28 @@ add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 add_compile_options($<$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<CXX_COMPILER_ID:MSVC>>>:-fno-rtti>)
 
 # -----------------------------------------------------------------------------
+# Systems: Windows and Linux, one platform file each (see the source list).
+#
+# Anywhere else there is no platform file to compile, and the link would fail
+# naming platform.hpp's functions; said here instead, before anything builds.
+# GCC 12's libstdc++ lacks C++23 parts the sources use (Ubuntu 22.04 ships 12),
+# which otherwise surfaces as a wall of errors from inside the standard headers.
+# -----------------------------------------------------------------------------
+if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Windows|Linux)$")
+    message(FATAL_ERROR "envy-ast builds on Windows and Linux; ${CMAKE_SYSTEM_NAME} has no "
+                        "platform implementation.")
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+    message(FATAL_ERROR "envy-ast needs GCC 13 or later (found ${CMAKE_CXX_COMPILER_VERSION}).")
+endif()
+
+# On Linux the toolchain's runtime is linked in, so the executable runs on a
+# machine whose libstdc++ is older than the one it was built with. glibc stays
+# shared, as every distribution expects of it.
+add_link_options($<$<PLATFORM_ID:Linux>:-static-libstdc++> $<$<PLATFORM_ID:Linux>:-static-libgcc>)
+
+# -----------------------------------------------------------------------------
 # Where the repository is, from where this file is.
 #
 # This project builds one component per directory under Development/, so this
@@ -98,12 +120,18 @@ set(ENVY_AST_CLANG_ROOT   "${ENVY_AST_REPO_ROOT}/Development/third_party/clang")
 set(ENVY_AST_CLANG_CONFIG "${ENVY_AST_CLANG_ROOT}/lib/cmake/clang/ClangConfig.cmake")
 
 if(NOT EXISTS "${ENVY_AST_CLANG_CONFIG}")
+    if(WIN32)
+        set(envy_ast_llvm_archive "'clang+llvm-22.1.8-x86_64-pc-windows-msvc'")
+    else()
+        set(envy_ast_llvm_archive "'LLVM-22.1.8-Linux-X64' (./build_linux.sh llvm fetches it)")
+    endif()
+
     message(FATAL_ERROR
         "Prebuilt Clang/LLVM not found under Development/third_party/clang/.\n"
         "envy-ast links Clang statically and cannot configure without it.\n"
-        "Obtain 'clang+llvm-22.1.8-x86_64-pc-windows-msvc' and unpack it so that\n"
+        "Obtain ${envy_ast_llvm_archive} and unpack it so that\n"
         "  ${ENVY_AST_CLANG_CONFIG}\n"
-        "exists, then re-run. See the project setup documentation.")
+        "exists, then re-run. See \"Building from source\" in README.md.")
 endif()
 
 find_package(Clang CONFIG REQUIRED
@@ -221,7 +249,8 @@ add_library(envy_ast_core STATIC
     # rule in CLAUDE.md is that conditional compilation on the OS lives only
     # inside Source/platform/, and the cleanest way to keep it there is to let
     # the build decide which file exists at all.
-    $<IF:$<PLATFORM_ID:Windows>,Source/platform/platform_win32.cpp,Source/platform/platform_posix.cpp>
+    $<$<PLATFORM_ID:Windows>:Source/platform/platform_win32.cpp>
+    $<$<PLATFORM_ID:Linux>:Source/platform/platform_linux.cpp>
     Source/rules/rules.cpp
     Source/rules/rules_ctrlexpr.cpp
     Source/rules/rules_reachability.cpp

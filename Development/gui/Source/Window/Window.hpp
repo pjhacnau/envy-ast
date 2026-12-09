@@ -393,6 +393,20 @@ namespace envy_ast::ui
         /** @brief Load the interface fonts from the system font directory. */
         void LoadFonts();
 
+    private: // Native frame: Window_win32.cpp on Windows, Window_x11.cpp on Linux
+        /**
+         * @brief Give the window the frame the interface's caption expects.
+         * @param window The GLFW window, just created.
+         */
+        static void InstallFrame(GLFWwindow* window);
+
+        /**
+         * @brief Tell the frame where the caption's drag strip lies.
+         * @param height     Caption height, in screen pixels.
+         * @param drag_right Right edge of the draggable strip, in screen pixels.
+         */
+        static void PlaceCaption(int height, int drag_right);
+
     private:                                  // State
         GLFWwindow* handle         = nullptr; ///< The GLFW window.
         bool        dark_theme     = true;    ///< Palette currently applied.

@@ -250,6 +250,25 @@ namespace envy_ast::ui
     };
 
     /*
+     *   The system faces the interface is drawn in, as file names inside
+     *   Platform::FontDir().
+     *
+     *   Each list is a fallback chain: the first face present is the one used.
+     *   Which faces a system has is the system's business, so the names live
+     *   with the platform and the window only loads what it is given. An empty
+     *   list is a system with none of that kind: the body face stands in for a
+     *   bold or a monospaced one, and without an icon face a control draws its
+     *   own glyph.
+     */
+    struct FontFaces
+    {
+        std::vector<std::string> body; ///< Body text; each one carries Cyrillic.
+        std::vector<std::string> bold; ///< Headings.
+        std::vector<std::string> mono; ///< Code and figures.
+        std::vector<std::string> icon; ///< The system's icon font.
+    };
+
+    /*
      *   The operating system, as this program uses it. Every member is static:
      *   there is one machine, and making it a class rather than a namespace keeps
      *   it consistent with the rest of the component.
@@ -276,6 +295,12 @@ namespace envy_ast::ui
          * @return The directory, or an empty path when it cannot be found.
          */
         static std::filesystem::path FontDir();
+
+        /**
+         * @brief The faces this system offers the interface, inside FontDir().
+         * @return The fallback chain for each kind of text.
+         */
+        static FontFaces SystemFaces();
 
         /**
          * @brief Resolve one of our own files against the places it may live.

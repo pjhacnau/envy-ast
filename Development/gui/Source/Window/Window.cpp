@@ -33,22 +33,6 @@
 #include <filesystem>
 #include <string>
 
-#ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#include <windowsx.h> /* GET_X_LPARAM / GET_Y_LPARAM */
-#include <dwmapi.h>   /* DwmExtendFrameIntoClientArea */
-#define GLFW_EXPOSE_NATIVE_WIN32
-#include <GLFW/glfw3native.h> /* glfwGetWin32Window */
-#undef IsMaximized            /* winuser.h macro collides with Window::IsMaximized() */
-#undef IsMinimized
-#endif
-
 namespace envy_ast::ui
 {
     namespace
@@ -74,12 +58,6 @@ namespace envy_ast::ui
            re-scaling a live style compounds; every scale is applied to this. */
         ImGuiStyle g_pristine;
         bool       g_pristineTaken = false;
-
-#ifdef _WIN32
-        WNDPROC g_glfwWndProc  = nullptr; ///< Original GLFW window procedure.
-#endif
-        int     g_capHeight    = 0;       ///< Caption height (client px), set by the interface.
-        int     g_capDragRight = 0;       ///< Right edge of the draggable strip (client px).
 
         /* The last thing GLFW complained about, so a failure can quote it. */
         std::string g_glfwError;
@@ -532,168 +510,11 @@ namespace envy_ast::ui
             wd->SemaphoreIndex = (wd->SemaphoreIndex + 1) % wd->SemaphoreCount;
         }
 
-#ifdef _WIN32
-        /**
-         * @brief Window procedure that hides the OS title bar while keeping native
-         *        resize, snap and shadow; everything else falls through to GLFW.
-         *
-         * The shape of this function is load-bearing for something it does not
-         * mention: file drop. GLFW accepts a drop as WM_DROPFILES delivered to
-         * its own window procedure, so any branch that returned without the tail
-         * call below would silently stop folders being droppable. Two cases, a
-         * default that breaks, and one unconditional chain — keep it that way.
-         *
-         * @param hwnd   Window handle.
-         * @param msg    Message id.
-         * @param wparam Message wparam.
-         * @param lparam Message lparam.
-         * @return The message result.
-         */
-        LRESULT CALLBACK envy_ast_wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
-                                               LPARAM lparam)
-        {
-            switch (msg)
-            {
-            case WM_NCCALCSIZE:
-                if (wparam == TRUE)
-                {
-                    if (IsZoomed(hwnd))
-                    {
-                        /* Maximized: pin the client to the monitor work area so
-                           the content fills it exactly and the taskbar stays. */
-                        NCCALCSIZE_PARAMS* params =
-                            reinterpret_cast<NCCALCSIZE_PARAMS*>(lparam);
-                        HMONITOR    monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-                        MONITORINFO info    = { sizeof(info), {}, {}, 0 };
-
-                        if (GetMonitorInfoW(monitor, &info))
-                        {
-                            params->rgrc[0] = info.rcWork;
-                        }
-                    }
-
-                    /* Otherwise the client fills the whole window, so the title
-                       bar is gone. */
-                    return 0;
-                }
-
-                break;
-
-            case WM_NCHITTEST:
-            {
-                RECT bounds;
-
-                GetWindowRect(hwnd, &bounds);
-
-                const int x      = GET_X_LPARAM(lparam) - bounds.left;
-                const int y      = GET_Y_LPARAM(lparam) - bounds.top;
-                const int width  = bounds.right - bounds.left;
-                const int height = bounds.bottom - bounds.top;
-                const int border = 6; /* resize-border thickness, in pixels */
-
-                if (!IsZoomed(hwnd))
-                {
-                    /* Synthesize the native resize borders the frame removed. */
-                    const bool left   = x < border;
-                    const bool right  = x >= width - border;
-                    const bool top    = y < border;
-                    const bool bottom = y >= height - border;
-
-                    if (top && left)
-                    {
-                        return HTTOPLEFT;
-                    }
-
-                    if (top && right)
-                    {
-                        return HTTOPRIGHT;
-                    }
-
-                    if (bottom && left)
-                    {
-                        return HTBOTTOMLEFT;
-                    }
-
-                    if (bottom && right)
-                    {
-                        return HTBOTTOMRIGHT;
-                    }
-
-                    if (left)
-                    {
-                        return HTLEFT;
-                    }
-
-                    if (right)
-                    {
-                        return HTRIGHT;
-                    }
-
-                    if (top)
-                    {
-                        return HTTOP;
-                    }
-
-                    if (bottom)
-                    {
-                        return HTBOTTOM;
-                    }
-                }
-
-                if (y >= 0 && y < g_capHeight && x >= 0 && x < g_capDragRight)
-                {
-                    return HTCAPTION; /* drag strip -> native move and snap */
-                }
-
-                return HTCLIENT; /* buttons and body -> ImGui */
-            }
-
-            default:
-                break;
-            }
-
-            return CallWindowProcW(g_glfwWndProc, hwnd, msg, wparam, lparam);
-        }
-
-        /**
-         * @brief Install the custom-frame subclass, keeping the DWM shadow.
-         * @param window The GLFW window to subclass.
-         */
-        void install_custom_frame(GLFWwindow* window)
-        {
-            HWND hwnd = glfwGetWin32Window(window);
-
-            if (hwnd == nullptr)
-            {
-                return;
-            }
-
-            g_glfwWndProc = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(
-                hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(envy_ast_wnd_proc)));
-
-            /* A 1px frame extension keeps the DWM drop shadow and rounded corners. */
-            const MARGINS margins = { 0, 0, 0, 1 };
-
-            DwmExtendFrameIntoClientArea(hwnd, &margins);
-
-            /* Recompute the non-client area now that we own WM_NCCALCSIZE. */
-            SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
-                         SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
-                             SWP_NOACTIVATE);
-        }
-
-#else
-        /* Other platforms keep the window manager's own frame. */
-        void install_custom_frame(GLFWwindow*)
-        {
-        }
-#endif
-
         /**
          * @brief Give the window exactly this size, frame and all.
          *
          * GLFW turns a requested size into a window rectangle by adding the
-         * native frame's borders and title bar, which install_custom_frame has
+         * native frame's borders and title bar, which InstallFrame has
          * taken away: every request came out 16 x 39 px larger than asked at
          * 100 %, and a size asked for again on the next frame grew again. The
          * difference is read back and taken off, which keeps this GLFW's
@@ -966,7 +787,7 @@ namespace envy_ast::ui
                 }
             }
 
-            install_custom_frame(handle);
+            InstallFrame(handle);
 
             /* Read after the frame is replaced, not before: the client then
                covers what the title bar and borders did, and a size read earlier
@@ -1014,22 +835,16 @@ namespace envy_ast::ui
             SetTheme(true); /* dark by default */
             LoadFonts();
 
-            /* The backend's helper rather than glfwGetWindowContentScale
-               directly: it answers 1.0 on the platforms where the GLFW value is
-               meaningless (Wayland reports none, and X11 reports a value that is
-               not a per-window scale), which is what keeps this line correct on
-               the Linux build Vulkan was chosen to leave open. */
-#ifdef _WIN32
-            ApplyDpi(ImGui_ImplGlfw_GetContentScaleForWindow(handle));
-#else
-            /* The backend's helper reads backend data that does not exist until
-               InitForVulkan below; GLFW's own value is the X11 desktop scale. */
+            /* GLFW's own value: what the backend's helper answers on both
+               systems this builds for, asked directly because the helper, on a
+               GLFW that has Wayland, first reads backend data that
+               InitForVulkan below has not made yet. This build's GLFW has no
+               Wayland, and under X11 the value is the desktop's scale. */
             float scale_x = 1.0f;
             float scale_y = 1.0f;
 
             glfwGetWindowContentScale(handle, &scale_x, &scale_y);
             ApplyDpi((scale_x > 0.0f) ? scale_x : 1.0f);
-#endif
 
             ImGui_ImplGlfw_InitForVulkan(handle, true);
 
@@ -1361,8 +1176,8 @@ namespace envy_ast::ui
     void Window::SetCaptionDrag(int caption_height, int drag_right)
     {
         /* Given in the interface's units; the hit test is in screen pixels. */
-        g_capHeight    = static_cast<int>(static_cast<float>(caption_height) * zoom);
-        g_capDragRight = static_cast<int>(static_cast<float>(drag_right) * zoom);
+        PlaceCaption(static_cast<int>(static_cast<float>(caption_height) * zoom),
+                     static_cast<int>(static_cast<float>(drag_right) * zoom));
     }
 
     void Window::RecordDropped(const std::vector<std::string>& paths)
@@ -1567,26 +1382,13 @@ namespace envy_ast::ui
            are installed on, not for redistribution — see Platform::FontDir. */
         const std::filesystem::path fonts = Platform::FontDir();
 
-        /* Segoe UI first, then the two faces that have shipped with Windows
-           since long before it. All three carry Cyrillic; the built-in ImGui
-           font does not, which is what makes this a fallback chain rather than
-           a preference. Segoe UI Variable is deliberately absent: ImGui
-           rasterizes with stb_truetype, which has no variable-font support. */
-#ifdef _WIN32
-        const char* const ui_faces[]   = { "segoeui.ttf", "tahoma.ttf", "arial.ttf" };
-        const char* const bold_face    = "segoeuib.ttf";
-        const char* const mono_face    = "consola.ttf";
-        const char* const icon_faces[] = { "SegoeIcons.ttf", "segmdl2.ttf" };
-#else
-        /* DejaVu carries Cyrillic and is on nearly every Linux desktop. */
-        const char* const ui_faces[]   = { "DejaVuSans.ttf" };
-        const char* const bold_face    = "DejaVuSans-Bold.ttf";
-        const char* const mono_face    = "DejaVuSansMono.ttf";
-        const char* const icon_faces[] = { "" };
-#endif
+        /* Which faces, in which order, is the platform's answer: every body
+           face it names carries Cyrillic, and the built-in ImGui font does
+           not, which is what makes each list a fallback chain rather than a
+           preference. */
+        const FontFaces faces = Platform::SystemFaces();
 
-        std::filesystem::path candidate;
-        ImFontConfig          config;
+        ImFontConfig config;
 
         /* stb_truetype draws a 14-to-16 px face thin and grey against a dark
            ground — the coverage of a one-pixel stem lands at half intensity —
@@ -1600,36 +1402,46 @@ namespace envy_ast::ui
         config.OversampleH        = 3;
         config.OversampleV        = 2;
 
-        if (!fonts.empty())
+        /* The first face of a chain that is present and parses, or null.
+
+           0.0f, not a size: in 1.92 a font follows style.FontSizeBase and is
+           baked at whatever size it is pushed at.
+
+           The return value is checked, and NoLoadError set, because exists()
+           answers a different question from "can be parsed": a font file that
+           is present and unreadable otherwise trips an assert that is compiled
+           out of this build, leaving a null font and no fallback. */
+        const auto load_first = [&](const std::vector<std::string>& chain) -> ImFont*
         {
-            for (const char* face : ui_faces)
+            if (fonts.empty())
             {
-                candidate = fonts / face;
+                return nullptr;
+            }
+
+            for (const std::string& face : chain)
+            {
+                const std::filesystem::path candidate = fonts / face;
 
                 if (!std::filesystem::exists(candidate))
                 {
                     continue;
                 }
 
-                /* 0.0f, not a size: in 1.92 a font follows style.FontSizeBase
-                   and is baked at whatever size it is pushed at.
-
-                   The return value is checked, and NoLoadError set, because
-                   exists() answers a different question from "can be parsed":
-                   a font file that is present and unreadable otherwise trips an
-                   assert that is compiled out of this build, leaving a null
-                   font and no fallback. */
                 config.Flags = ImFontFlags_NoLoadError;
 
-                font_body = io.Fonts->AddFontFromFileTTF(Platform::ToUtf8(candidate).c_str(),
-                                                         0.0f, &config);
+                ImFont* const loaded = io.Fonts->AddFontFromFileTTF(
+                    Platform::ToUtf8(candidate).c_str(), 0.0f, &config);
 
-                if (font_body != nullptr)
+                if (loaded != nullptr)
                 {
-                    break;
+                    return loaded;
                 }
             }
-        }
+
+            return nullptr;
+        };
+
+        font_body = load_first(faces.body);
 
         if (font_body == nullptr)
         {
@@ -1643,79 +1455,36 @@ namespace envy_ast::ui
         font_head = font_body;
         font_mono = font_body;
 
-        if (!fonts.empty() && !degraded_fonts)
+        if (!degraded_fonts)
         {
             /* The bold cut for headings — the caption and the project's name.
                Weight is what tells a heading from a line of body text at a
-               glance; size alone reads as the same face, larger. Segoe UI Bold
-               ships beside the regular cut on every Windows since Vista, and
-               when it is missing the regular face stands in unannounced. */
-            candidate = fonts / bold_face;
+               glance; size alone reads as the same face, larger. When the
+               system has none, the regular face stands in unannounced. */
+            ImFont* const head = load_first(faces.bold);
 
-            if (std::filesystem::exists(candidate))
+            if (head != nullptr)
             {
-                config.Flags = ImFontFlags_NoLoadError;
-
-                ImFont* head = io.Fonts->AddFontFromFileTTF(Platform::ToUtf8(candidate).c_str(),
-                                                            0.0f, &config);
-
-                if (head != nullptr)
-                {
-                    font_head = head;
-                }
+                font_head = head;
             }
         }
 
-        if (!fonts.empty())
+        ImFont* const mono = load_first(faces.mono);
+
+        if (mono != nullptr)
         {
-            /* Consolas, and not CascadiaCode.ttf: the latter ships with Windows
-               Terminal rather than with Windows, so a copy in the font
-               directory is a leftover that a reinstall removes. */
-            candidate = fonts / mono_face;
+            font_mono = mono;
+        }
 
-            if (std::filesystem::exists(candidate))
-            {
-                config.Flags = ImFontFlags_NoLoadError;
+        /* The system's own icon font, for the few controls an icon says better
+           than a word. Loaded at size zero like the faces above and baked only
+           for the glyphs drawn, so its several hundred icons cost nothing until
+           one is used. None present, and a control draws its own glyph. */
+        ImFont* const icon = load_first(faces.icon);
 
-                ImFont* mono = io.Fonts->AddFontFromFileTTF(Platform::ToUtf8(candidate).c_str(),
-                                                            0.0f, &config);
-
-                if (mono != nullptr)
-                {
-                    font_mono = mono;
-                }
-            }
-
-            /* The system's own icon font, for the few controls an icon says
-               better than a word: Segoe Fluent Icons on Windows 11, Segoe MDL2
-               Assets on Windows 10. Loaded at size zero like the faces above and
-               baked only for the glyphs drawn, so its several hundred icons cost
-               nothing until one is used. Neither present, and a control draws
-               its own glyph. */
-            for (const char* face : icon_faces)
-            {
-                if (face[0] == '\0')
-                {
-                    continue;
-                }
-
-                candidate = fonts / face;
-
-                if (!std::filesystem::exists(candidate))
-                {
-                    continue;
-                }
-
-                config.Flags = ImFontFlags_NoLoadError;
-
-                font_icon = io.Fonts->AddFontFromFileTTF(Platform::ToUtf8(candidate).c_str(),
-                                                         0.0f, &config);
-
-                if (font_icon != nullptr)
-                {
-                    break;
-                }
-            }
+        if (icon != nullptr)
+        {
+            font_icon = icon;
         }
     }
 
