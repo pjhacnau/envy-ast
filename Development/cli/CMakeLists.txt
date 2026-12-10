@@ -12,7 +12,7 @@ cmake_minimum_required(VERSION 3.28)
 cmake_policy(SET CMP0091 NEW)
 
 project(envy-ast
-    VERSION   1.0.2
+    VERSION   1.1.0
     # C is enabled for one reason: the vendored zlib is C, and with CXX alone
     # CMake ignores a .c source **silently** — no warning, no object, and a link
     # error naming a symbol whose source is right there in the target.

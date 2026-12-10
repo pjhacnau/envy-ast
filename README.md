@@ -188,7 +188,7 @@ Every capability is reachable from the command line, because the command line is
 ```yaml
 - uses: ragjarik/envy-ast@v1
   with:
-    version: 1.0.2
+    version: 1.1.0
     compile-db: build/compile_commands.json
     format: sarif,metrics
     out: reports
@@ -294,7 +294,7 @@ The document records the evidence; a compliance claim is still made by the proje
 
 The front end is Clang, a cross-compiler: firmware for a Cortex-M, Linux x86-64 and Windows code are all read from the same executable. The target is stated per unit by the compilation database — with `--target=`, or by the compiler's own name, as `arm-none-eabi-gcc` states `arm-none-eabi` — or once with `--target=`, and never guessed; a unit whose command line contradicts itself, such as an option its target does not have, is refused rather than analysed.
 
-The release packages are **Windows x64**. Both executables also build from source on **Linux x86-64**, tried on Ubuntu 24.04. The platform code is confined to one file per system in each component, and the viewer's graphics stack — GLFW and Vulkan — is the same on both.
+The release packages are **Windows x64** and **Linux x86-64**. The Linux package is built on Ubuntu 26.04 with the C++ runtime linked in, so it asks only for glibc: 2.38 or later for the analyser (Ubuntu 24.04, Debian 13), 2.43 or later for the viewer (Ubuntu 26.04). On an older system, build the viewer from source, tried on Ubuntu 24.04. The platform code is confined to one file per system in each component, and the viewer's graphics stack — GLFW and Vulkan — is the same on both.
 
 <br>
 
@@ -345,22 +345,30 @@ cmake --build Development/gui/out --config RelWithDebInfo
 
 Build `RelWithDebInfo` or `Release`, never `Debug`: the configure refuses it, because on Windows the prebuilt Clang libraries use the release static C runtime (`/MT`) and a Debug build cannot link against them. The test suite is the rule corpus — 1 340 cases, each a C or C++ file marking the findings it expects on the lines they belong to. [`CLAUDE.md`](CLAUDE.md) describes the layout and how a rule is added.
 
-### Packaging a Windows release
+### Packaging a release
 
-The product version comes from `Development/cli/CMakeLists.txt`. With the prerequisites above installed, run:
+The product version comes from `Development/cli/CMakeLists.txt`. Each system packages its own build. With the prerequisites above installed, run on Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Release/Build-WindowsRelease.ps1
 ```
 
-The script configures and builds both executables in `Release`, runs the full corpus, verifies the CLI's reported version, and assembles both programs, the rule catalogs, profiles, PDF fonts, Clang resource headers, licences and notices. It writes these files under `Release/windows/`:
+and on Linux:
 
-```text
-envy-ast-1.0.2-windows-x64.zip
-envy-ast-1.0.2-windows-x64.zip.sha256
+```bash
+Release/build_linux_release.sh
 ```
 
-Publish both as assets of the GitHub Release tagged `v1.0.2`. The consumer Action in the root `action.yml` downloads exactly that archive and checksum; no release workflow is required. `-SkipTests` is available for local packaging iterations, not for a release candidate.
+Each script builds both executables in `Release`, runs the full corpus, verifies the CLI's reported version, and assembles both programs, the rule catalogs, profiles, PDF fonts, Clang resource headers, licences and notices. The Linux script also refuses a build from a modified tree and prints the newest glibc version each executable needs. They write these files under `Release/windows/` and `Release/linux/`:
+
+```text
+envy-ast-1.1.0-windows-x64.zip
+envy-ast-1.1.0-windows-x64.zip.sha256
+envy-ast-1.1.0-linux-x64.tar.gz
+envy-ast-1.1.0-linux-x64.tar.gz.sha256
+```
+
+Publish all four as assets of the GitHub Release tagged `v1.1.0`. The consumer Action in the root `action.yml` downloads the Windows archive and its checksum; no release workflow is required. `-SkipTests` on Windows and `notest` on Linux are available for local packaging iterations, not for a release candidate.
 
 <br>
 
