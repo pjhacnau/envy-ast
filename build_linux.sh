@@ -34,6 +34,7 @@
 #  История изменений:
 #  Дата        | Автор              | Описание изменения     | Issue, PR |
 #  09.12.2026    Iaroslav Zaikin      Draft
+#  10.12.2026    Iaroslav Zaikin      No more compile jobs than memory holds
 # ==============================================================================
 set -euo pipefail
 
@@ -71,7 +72,21 @@ for arg in "$@"; do
     esac
 done
 
-JOBS="$(nproc 2>/dev/null || echo 4)"
+# One compile job per CPU, but no more than one per 2 GiB of memory: under GCC
+# a translation unit that includes Clang's AST headers takes 1 to 2 GiB, and
+# sixteen of them at once drive a 12 GiB machine into swap until it stops
+# answering. JOBS=n in the environment overrides both.
+if [[ -z "${JOBS:-}" ]]; then
+    JOBS="$(nproc 2>/dev/null || echo 4)"
+    MEM_KIB="$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo 2>/dev/null || echo 0)"
+    BY_MEMORY=$((MEM_KIB / (2 * 1024 * 1024)))
+    if ((BY_MEMORY < 1)); then
+        BY_MEMORY=1
+    fi
+    if ((JOBS > BY_MEMORY)); then
+        JOBS=$BY_MEMORY
+    fi
+fi
 
 # ------------------------------------------------------------------------------
 install_deps() {

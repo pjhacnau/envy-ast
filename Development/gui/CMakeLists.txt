@@ -375,6 +375,14 @@ target_include_directories(envy-ast-ui SYSTEM PRIVATE
     "${ENVY_AST_UI_THIRD_PARTY}/vulkan/include"
     "${ENVY_AST_UI_GLAZE_INCLUDE}")
 
+# Window_x11.cpp includes the X11 headers GLFW is built against, so it is given
+# the directory GLFW's find_package(X11) found them in: /usr/include when they
+# came from the distribution's packages, but wherever CMAKE_PREFIX_PATH put
+# them otherwise. Nothing of X11 is linked; libX11 is the copy GLFW opens at
+# run time.
+target_include_directories(envy-ast-ui SYSTEM PRIVATE
+    $<$<PLATFORM_ID:Linux>:${X11_X11_INCLUDE_PATH}>)
+
 # IMGUI_IMPL_VULKAN_USE_VOLK  -> the ImGui backend includes <volk.h> and calls
 #                                through volk's function pointers rather than
 #                                loading Vulkan itself.

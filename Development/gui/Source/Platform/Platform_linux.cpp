@@ -17,6 +17,8 @@
 * 09.12.2026    Peter Howard         Draft                    #1
 * 09.12.2026    Iaroslav Zaikin      Linux alone; a run directory of its own;
 *                                    no pipe end left open
+* 10.12.2026    Iaroslav Zaikin      A failed start reported in one place,
+*                                    without GCC's unused-result warning
 * ****************************************************************************
 */
 
@@ -570,6 +572,31 @@ namespace envy_ast::ui
                 into.append(buffer.data(), static_cast<std::size_t>(got));
             }
         }
+
+        /**
+         * @brief Ends a child that could not become the program, after telling
+         *        the parent so through the report pipe.
+         *
+         * @param report_end The report pipe's writing end, or -1 when there is
+         *                   none.
+         */
+        [[noreturn]] void fail_child(int report_end)
+        {
+            if (report_end >= 0)
+            {
+                const char failed = 1;
+                /* A write that fails cannot be reported from here: the parent
+                   then reads the pipe's end, takes the child for a program
+                   that started, and sees it end with code 127. Held in a
+                   variable because GCC does not let a cast to void discard a
+                   warn_unused_result value. */
+                const ssize_t written = ::write(report_end, &failed, 1);
+
+                static_cast<void>(written);
+            }
+
+            ::_exit(127);
+        }
     } // namespace
 
     Process::Process() : state(std::make_unique<State>())
@@ -690,26 +717,12 @@ namespace envy_ast::ui
 
             if (!directory.empty() && (::chdir(directory.c_str()) != 0))
             {
-                const char failed = 1;
-
-                if (report[1] >= 0)
-                {
-                    static_cast<void>(::write(report[1], &failed, 1));
-                }
-
-                ::_exit(127);
+                fail_child(report[1]);
             }
 
             ::execv(program.c_str(), argv.data());
 
-            const char failed = 1;
-
-            if (report[1] >= 0)
-            {
-                static_cast<void>(::write(report[1], &failed, 1));
-            }
-
-            ::_exit(127);
+            fail_child(report[1]);
         }
 
         /* Ours whether or not it started: while this one is open the pipe cannot
