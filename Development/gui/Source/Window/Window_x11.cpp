@@ -28,12 +28,14 @@
 *   Ported from the frame of Master A629 (X11Frame.cpp and Window.cpp there).
 *
 * ----------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 09.12.2026    Iaroslav Zaikin      Draft
-* 09.12.2026    Iaroslav Zaikin      Borderless: the manager moves and
-*                                    resizes it (_NET_WM_MOVERESIZE), by hand
-*                                    where it will not
+* 09.12.2026    Iaroslav Zaikin      Borderless: the manager
+*                                    moves and resizes it
+*                                    (_NET_WM_MOVERESIZE),
+*                                    by hand where it will
+*                                    not
 * ****************************************************************************
 */
 

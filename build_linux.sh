@@ -31,10 +31,11 @@
 #      Development/cli/build/linux/envy-ast
 #      Development/gui/build/linux/envy-ast-ui
 # ------------------------------------------------------------------------------
-#  История изменений:
-#  Дата        | Автор              | Описание изменения     | Issue, PR |
+#  Change history:
+#  Date        | Author             | Description            | Issue, PR |
 #  09.12.2026    Iaroslav Zaikin      Draft
-#  10.12.2026    Iaroslav Zaikin      No more compile jobs than memory holds
+#  10.12.2026    Iaroslav Zaikin      No more compile jobs
+#                                     than memory holds
 # ==============================================================================
 set -euo pipefail
 

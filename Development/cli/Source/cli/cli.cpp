@@ -9,18 +9,25 @@
 *          2.
 *
 * ------------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
-* 30.11.2026    Iaroslav Zaikin      Build metadata for both executables, and
-*                                    Info on the settings page
-* 05.12.2026    Iaroslav Zaikin      Parse a unit for the target its compiler's
-*                                    name states; refuse driver errors
-* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
-*                                    each use, and name the macro chain
-* 05.12.2026    Iaroslav Zaikin      State MISRA C:2025's published size beside
+* 30.11.2026    Iaroslav Zaikin      Build metadata for both
+*                                    executables, and Info
+*                                    on the settings page
+* 05.12.2026    Iaroslav Zaikin      Parse a unit for the
+*                                    target its compiler's
+*                                    name states; refuse
+*                                    driver errors
+* 05.12.2026    Iaroslav Zaikin      Report a macro's
+*                                    use-site violations at
+*                                    each use, and name the
+*                                    macro chain
+* 05.12.2026    Iaroslav Zaikin      State MISRA C:2025's
+*                                    published size beside
 *                                    the catalog's
-* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast; help usage
+* 05.12.2026    Iaroslav Zaikin      Product renamed to
+*                                    envy-ast; help usage
 *                                    realigned
 ********************************************************************************
 */

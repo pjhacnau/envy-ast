@@ -13,11 +13,13 @@
 *   counterpart, and Window.cpp carries no conditional on the system.
 *
 * ----------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 09.12.2026    Iaroslav Zaikin      Draft
-* 09.12.2026    Iaroslav Zaikin      TakeButton and TendFrame, which the
-*                                    shell leaves nothing to do
+* 09.12.2026    Iaroslav Zaikin      TakeButton and
+*                                    TendFrame, which the
+*                                    shell leaves nothing to
+*                                    do
 * ****************************************************************************
 */
 

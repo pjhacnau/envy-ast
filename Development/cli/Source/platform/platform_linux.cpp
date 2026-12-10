@@ -10,10 +10,11 @@
 *          the system. Another system is another file beside these two.
 *
 * ------------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 09.12.2026    Peter Howard         Draft                    #1
-* 09.12.2026    Iaroslav Zaikin      Linux alone, without the macOS branches
+* 09.12.2026    Iaroslav Zaikin      Linux alone, without
+*                                    the macOS branches
 ********************************************************************************
 */
 

@@ -8,10 +8,11 @@
 *              read and printed the way this product spells a date.
 *
 * ------------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
-* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 05.12.2026    Iaroslav Zaikin      Product renamed to
+*                                    envy-ast
 ********************************************************************************
 */
 

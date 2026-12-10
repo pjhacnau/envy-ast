@@ -7,12 +7,15 @@
 *              the helpers shared across more than one MISRA chapter.
 *
 * ------------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
-* 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
-*                                    each use, and name the macro chain
-* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 05.12.2026    Iaroslav Zaikin      Report a macro's
+*                                    use-site violations at
+*                                    each use, and name the
+*                                    macro chain
+* 05.12.2026    Iaroslav Zaikin      Product renamed to
+*                                    envy-ast
 ********************************************************************************
 */
 

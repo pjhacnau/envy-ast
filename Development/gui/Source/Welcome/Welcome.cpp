@@ -11,13 +11,17 @@
 *   segments.
 *
 * ----------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
-* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
-*                                    dialog's own plan, a visible caret
-* 30.11.2026    Iaroslav Zaikin      Fix raw source dialog sequencing
-* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact
+*                                    intake, the plan
+*                                    dialog's own plan, a
+*                                    visible caret
+* 30.11.2026    Iaroslav Zaikin      Fix raw source dialog
+*                                    sequencing
+* 05.12.2026    Iaroslav Zaikin      Product renamed to
+*                                    envy-ast
 * ****************************************************************************
 */
 

@@ -6,17 +6,22 @@
 * Description: Host window implementation (GLFW + Vulkan + ImGui).
 *
 * ----------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
-* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
-*                                    dialog's own plan, a visible caret
-* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact
+*                                    intake, the plan
+*                                    dialog's own plan, a
+*                                    visible caret
+* 05.12.2026    Iaroslav Zaikin      Product renamed to
+*                                    envy-ast
 * 09.12.2026    Peter Howard         Linux (Ubuntu 24.04)     #1
-* 09.12.2026    Iaroslav Zaikin      No conditional on the system: the frame
-*                                    and the faces moved out
-* 09.12.2026    Iaroslav Zaikin      Mouse buttons pass the frame first; the
-*                                    frame tends each frame
+* 09.12.2026    Iaroslav Zaikin      No conditional on the
+*                                    system: the frame and
+*                                    the faces moved out
+* 09.12.2026    Iaroslav Zaikin      Mouse buttons pass the
+*                                    frame first; the frame
+*                                    tends each frame
 * ****************************************************************************
 */
 

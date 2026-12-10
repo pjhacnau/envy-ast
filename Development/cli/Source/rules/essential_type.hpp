@@ -10,11 +10,13 @@
 *          expression *means*.
 *
 * ------------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
-* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
-* 10.12.2026    Iaroslav Zaikin      A library function's own macro read as a
+* 05.12.2026    Iaroslav Zaikin      Product renamed to
+*                                    envy-ast
+* 10.12.2026    Iaroslav Zaikin      A library function's
+*                                    own macro read as a
 *                                    call of the function
 ********************************************************************************
 */

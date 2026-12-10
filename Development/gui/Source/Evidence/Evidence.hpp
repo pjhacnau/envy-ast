@@ -7,12 +7,15 @@
 *              document it wrote to the system's own viewer.
 *
 * ----------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
-* 30.11.2026    Iaroslav Zaikin      Viewer: the covering deviation record,
-*                                    relative paths, evidence answer redrawn
-* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 30.11.2026    Iaroslav Zaikin      Viewer: the covering
+*                                    deviation record,
+*                                    relative paths,
+*                                    evidence answer redrawn
+* 05.12.2026    Iaroslav Zaikin      Product renamed to
+*                                    envy-ast
 * ****************************************************************************
 */
 

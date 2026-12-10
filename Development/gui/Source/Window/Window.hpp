@@ -10,16 +10,22 @@
 *   EndFrame drive one frame from App::Run().
 *
 * ----------------------------------------------------------------------------
-* История изменений:
-* Дата        | Автор              | Описание изменения     | Issue, PR |
+* Change history:
+* Date        | Author             | Description            | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
-* 30.11.2026    Iaroslav Zaikin      Viewer: a compact intake, the plan
-*                                    dialog's own plan, a visible caret
-* 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
-* 09.12.2026    Iaroslav Zaikin      InstallFrame and PlaceCaption, one file
+* 30.11.2026    Iaroslav Zaikin      Viewer: a compact
+*                                    intake, the plan
+*                                    dialog's own plan, a
+*                                    visible caret
+* 05.12.2026    Iaroslav Zaikin      Product renamed to
+*                                    envy-ast
+* 09.12.2026    Iaroslav Zaikin      InstallFrame and
+*                                    PlaceCaption, one file
 *                                    per system
-* 09.12.2026    Iaroslav Zaikin      TakeButton and TendFrame: the frame
-*                                    sees a button first, and each frame
+* 09.12.2026    Iaroslav Zaikin      TakeButton and
+*                                    TendFrame: the frame
+*                                    sees a button first,
+*                                    and each frame
 * ****************************************************************************
 */
 

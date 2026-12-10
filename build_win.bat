@@ -23,8 +23,8 @@ rem  Results:
 rem      Development\cli\build\windows\envy-ast.exe
 rem      Development\gui\build\windows\envy-ast-ui.exe
 rem ----------------------------------------------------------------------------
-rem  История изменений:
-rem  Дата        | Автор              | Описание изменения     | Issue, PR |
+rem  Change history:
+rem  Date        | Author             | Description            | Issue, PR |
 rem  09.12.2026    Iaroslav Zaikin      Draft
 rem ============================================================================
 setlocal
