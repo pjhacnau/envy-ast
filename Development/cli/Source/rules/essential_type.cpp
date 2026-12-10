@@ -14,6 +14,9 @@
 * 10.12.2026    Iaroslav Zaikin      A library function's
 *                                    own macro read as a
 *                                    call of the function
+* 10.12.2026    Iaroslav Zaikin      A bit-field width is
+*                                    read only once it is
+*                                    constant
 ********************************************************************************
 */
 
@@ -1128,7 +1131,8 @@ namespace envy_ast
             if (const auto* member = llvm::dyn_cast<clang::MemberExpr>(inner))
             {
                 const auto* field = llvm::dyn_cast<clang::FieldDecl>(member->getMemberDecl());
-                if ((field != nullptr) && field->isBitField())
+                if ((field != nullptr) && field->isBitField() &&
+                    field->hasConstantIntegerBitWidth())
                 {
                     return width_for_bit_field(
                         static_cast<uint64_t>(field->getBitWidthValue()));
@@ -1391,7 +1395,8 @@ namespace envy_ast
                 {
                     const auto* field =
                         llvm::dyn_cast<clang::FieldDecl>(member->getMemberDecl());
-                    if ((field != nullptr) && field->isBitField())
+                    if ((field != nullptr) && field->isBitField() &&
+                        field->hasConstantIntegerBitWidth())
                     {
                         return width_for_bit_field(
                             static_cast<uint64_t>(field->getBitWidthValue()));

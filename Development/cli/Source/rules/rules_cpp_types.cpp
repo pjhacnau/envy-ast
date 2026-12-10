@@ -18,6 +18,9 @@
 * 10.12.2026    Iaroslav Zaikin      A cast of an
 *                                    enumeration to itself
 *                                    is not reported
+* 10.12.2026    Iaroslav Zaikin      A bit-field width is
+*                                    read only once it is
+*                                    constant
 ********************************************************************************
 */
 
@@ -345,7 +348,7 @@ namespace envy_ast
             const auto* field = parents[0].get<clang::FieldDecl>();
 
             return (field != nullptr) && (field->isBitField()) &&
-                   (field->getBitWidthValue() == 1U);
+                   field->hasConstantIntegerBitWidth() && (field->getBitWidthValue() == 1U);
         }
 
         // R347 · MISRA C++:2023 Rule 7.0.1 — there shall be no conversion from bool.

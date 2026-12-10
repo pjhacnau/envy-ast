@@ -17,6 +17,9 @@
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to
 *                                    envy-ast
+* 10.12.2026    Iaroslav Zaikin      A bit-field width is
+*                                    read only once it is
+*                                    constant
 ********************************************************************************
 */
 
@@ -483,9 +486,21 @@ namespace envy_ast
                 text += '|' + field->getNameAsString() + ' ' +
                         field->getType().getCanonicalType().getAsString(policy);
 
+                // A width written in terms of a template parameter has no value until
+                // the template is instantiated, and getBitWidthValue requires one: the
+                // width's spelling stands in for it.
                 if (field->isBitField())
                 {
-                    text += ':' + std::to_string(field->getBitWidthValue());
+                    text += ':';
+                    if (field->hasConstantIntegerBitWidth())
+                    {
+                        text += std::to_string(field->getBitWidthValue());
+                    }
+                    else
+                    {
+                        llvm::raw_string_ostream stream(text);
+                        field->getBitWidth()->printPretty(stream, nullptr, policy);
+                    }
                 }
 
                 element     = field->getType()->getBaseElementTypeUnsafe();

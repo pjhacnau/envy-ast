@@ -12,6 +12,9 @@
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to
 *                                    envy-ast
+* 10.12.2026    Iaroslav Zaikin      A bit-field width is
+*                                    read only once it is
+*                                    constant
 ********************************************************************************
 */
 
@@ -115,6 +118,13 @@ namespace envy_ast
         bool RuleVisitor::enumerators_fit(const clang::EnumDecl*  declaration,
                                           const clang::FieldDecl* field) const
         {
+            // A width that depends on a template parameter has no value to compare
+            // until the template is instantiated, and getBitWidthValue requires one.
+            if (!field->hasConstantIntegerBitWidth())
+            {
+                return true;
+            }
+
             const unsigned int width = field->getBitWidthValue();
             if (width == 0U)
             {
