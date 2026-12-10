@@ -14,6 +14,7 @@
    reported. */
 
 #include <fenv.h>                               //@ R159
+#include <stddef.h>
 #include <stdint.h>
 
 static fexcept_t g_saved_flags;                 //@ R159

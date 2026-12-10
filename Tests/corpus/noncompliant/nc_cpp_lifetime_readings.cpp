@@ -201,9 +201,13 @@ namespace corpus
             goto inside; //@ R386 R387
         }
 
+        // Declared without a value, so that the jump into its scope is one the language
+        // permits: past an initialiser it is an error everywhere but in Microsoft's
+        // compatibility mode.
         {
-            std::int32_t local = 1;
+            std::int32_t local; //@ R401
 
+            local   = 1;
             pointer = &local; //@ R343
 
         inside:

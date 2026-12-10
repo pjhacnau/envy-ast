@@ -34,6 +34,7 @@
  * The two marked lines are what the same functions report, so that nothing here can
  * pass because nothing was read.
  */
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>

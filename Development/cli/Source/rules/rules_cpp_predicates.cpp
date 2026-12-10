@@ -17,6 +17,8 @@
 * Дата        | Автор              | Описание изменения     | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      Execution policies std::execution names
+*                                    with a using-declaration recognised
 ********************************************************************************
 */
 
@@ -227,9 +229,59 @@ namespace envy_ast
                 return false;
             }
 
+            // Whether namespace std::execution names a class: declares it, or brings it in
+            // with a using-declaration, as libstdc++ does with the policies it declares in
+            // __pstl::execution.
+            bool named_in_std_execution(const clang::CXXRecordDecl* record)
+            {
+                clang::ASTContext&          ast       = record->getASTContext();
+                const clang::DeclContext*   unit      = ast.getTranslationUnitDecl();
+                const clang::NamespaceDecl* space     = nullptr;
+                const clang::NamespaceDecl* execution = nullptr;
+                const clang::NamedDecl*     target    = nullptr;
+
+                for (const clang::NamedDecl* found : unit->lookup(&ast.Idents.get("std")))
+                {
+                    space = llvm::dyn_cast<clang::NamespaceDecl>(found);
+                    if (space == nullptr)
+                    {
+                        continue;
+                    }
+
+                    for (const clang::NamedDecl* inner :
+                         space->lookup(&ast.Idents.get("execution")))
+                    {
+                        execution = llvm::dyn_cast<clang::NamespaceDecl>(inner);
+                        if (execution == nullptr)
+                        {
+                            continue;
+                        }
+
+                        for (const clang::NamedDecl* named :
+                             execution->lookup(record->getDeclName()))
+                        {
+                            target = named;
+                            if (const auto* shadow =
+                                    llvm::dyn_cast<clang::UsingShadowDecl>(named))
+                            {
+                                target = shadow->getTargetDecl();
+                            }
+
+                            if (target->getCanonicalDecl() == record->getCanonicalDecl())
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                }
+
+                return false;
+            }
+
             // Whether an argument is one of the execution policies the library clause
             // declares in namespace std::execution, which a parallel overload of an
-            // algorithm takes before every other argument.
+            // algorithm takes before every other argument. A library may declare them
+            // elsewhere and name them there (named_in_std_execution).
             bool is_execution_policy(const clang::Expr*          argument,
                                      const clang::SourceManager& sources)
             {
@@ -256,9 +308,13 @@ namespace envy_ast
                 }
 
                 const auto* space = llvm::dyn_cast_or_null<clang::NamespaceDecl>(context);
+                if ((space == nullptr) || (space->getIdentifier() == nullptr) ||
+                    (space->getName() != "execution"))
+                {
+                    return false;
+                }
 
-                return (space != nullptr) && (space->getIdentifier() != nullptr) &&
-                       (space->getName() == "execution") && declared_in_std(space);
+                return declared_in_std(space) || named_in_std_execution(record);
             }
 
             // The class of the library a type is, through typedefs, references and

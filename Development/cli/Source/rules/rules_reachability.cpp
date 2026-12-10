@@ -17,6 +17,8 @@
 * 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
 *                                    each use, and name the macro chain
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      A body Clang's recovery made unreachable
+*                                    passed over
 ********************************************************************************
 */
 
@@ -441,6 +443,13 @@ namespace envy_ast
             // reported of a function all along, and of a lambda once lambdas were asked. C
             // has no such operator.
             if (analysing_cpp() && throws_in_noexcept_operand(function->getBody()))
+            {
+                return;
+            }
+
+            // A body in which the compiler wrote a trap in place of an argument: what
+            // follows it is unreachable by the compiler's doing (is_recovery_trap).
+            if (holds_recovery_trap(function->getBody()))
             {
                 return;
             }

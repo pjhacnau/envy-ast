@@ -10,7 +10,7 @@
 /*
  * R336 compliant — MISRA C++:2023 Rule 6.4.3 and the Microsoft extension. Nothing of
  * these names is declared outside the classes, so where each template is defined
- * ordinary lookup finds nothing at all; on the Microsoft target, which every fixture is
+ * ordinary lookup finds nothing at all; on the Microsoft target, the one this fixture is
  * compiled for, the compiler then searches the dependent base once it is instantiated
  * and binds the name there -- which is what a class whose base is not dependent would
  * have done, so no name here is found outside its class. A factory's instance() and a
@@ -19,6 +19,7 @@
  * nothing are bound to the base's as well. Standard C++ rejects every one of them;
  * whether a language extension may be used is another guideline's question.
  */
+//@only-on windows -- the lookup is Microsoft's; other targets reject the file
 #include <cstdint>
 
 namespace corpus

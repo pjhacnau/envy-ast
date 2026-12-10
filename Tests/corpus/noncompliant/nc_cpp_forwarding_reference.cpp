@@ -29,8 +29,9 @@
  * and the guideline leaves the signature to change; they are reported by the letter.
  *
  * C++17 on the Microsoft target delays parsing templates, and a function template
- * nothing instantiates keeps no body to read: unused() below is not reported, and the
- * same code instantiated is.
+ * nothing instantiates keeps no body to read: there unused() below is not reported, and
+ * the same code instantiated is. Other targets parse the template where it is written,
+ * and its body is reported as it stands.
  */
 #include <algorithm>
 #include <cstdint>
@@ -143,7 +144,7 @@ void address(T&& t)
 template <typename T>
 void unused(T&& t)
 {
-    take(t);
+    take(t);   //@ linux:R474
 }
 
 void drive()

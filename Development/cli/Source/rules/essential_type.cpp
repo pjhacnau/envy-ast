@@ -10,6 +10,8 @@
 * Дата        | Автор              | Описание изменения     | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      A library function's own macro read as a
+*                                    call of the function
 ********************************************************************************
 */
 
@@ -685,6 +687,14 @@ namespace envy_ast
                 return EssentialCategory::None;
             }
 
+            // A library call a system header's macro writes as something else: the
+            // function's declared type, as for its call (library_call_expanded_at).
+            if (const clang::FunctionDecl* function =
+                    library_function_behind_macro(expr, context))
+            {
+                return essential_category_of_type(function->getReturnType());
+            }
+
             // Implicit conversions are precisely the artefacts the model sees past:
             // the integer promotion that makes unsigned char + unsigned char an int,
             // the conversion of a character constant, and so on.
@@ -1038,6 +1048,12 @@ namespace envy_ast
             if (expr == nullptr)
             {
                 return 0U;
+            }
+
+            if (const clang::FunctionDecl* function =
+                    library_function_behind_macro(expr, context))
+            {
+                return type_width(function->getReturnType(), context);
             }
 
             const clang::Expr* inner = expr->IgnoreParenImpCasts();
@@ -1396,8 +1412,10 @@ namespace envy_ast
                 return false;
             }
 
-            // A constant expression is never composite, however it is written.
-            if (is_const_int(expr, context))
+            // A constant expression is never composite, however it is written; nor is a
+            // library call, however its macro writes it.
+            if (is_const_int(expr, context) ||
+                (library_function_behind_macro(expr, context) != nullptr))
             {
                 return false;
             }
@@ -1440,6 +1458,265 @@ namespace envy_ast
             }
 
             return false;
+        }
+
+        namespace
+        {
+            // The macros the Standard specifies as type-generic, in <math.h>. A function
+            // of one of these names is an implementation's extension taking a double --
+            // glibc declares some -- and says nothing of the macro, which takes any
+            // floating type.
+            constexpr const char* TYPE_GENERIC_MACROS[] = {
+                "fpclassify",  "isfinite",    "isinf",         "isnan",
+                "isnormal",    "signbit",     "isgreater",     "isgreaterequal",
+                "isless",      "islessequal", "islessgreater", "isunordered",
+                "iscanonical", "issignaling", "issubnormal",   "iszero"
+            };
+
+            // The library function of a name, where the unit declares one at file scope
+            // in a system header.
+            const clang::FunctionDecl* library_function_named(llvm::StringRef    name,
+                                                              clang::ASTContext& context)
+            {
+                const clang::SourceManager& sources = context.getSourceManager();
+
+                if (name.empty())
+                {
+                    return nullptr;
+                }
+
+                for (const char* const generic : TYPE_GENERIC_MACROS)
+                {
+                    if (name == generic)
+                    {
+                        return nullptr;
+                    }
+                }
+
+                for (const clang::NamedDecl* found :
+                     context.getTranslationUnitDecl()->lookup(&context.Idents.get(name)))
+                {
+                    const auto* function = llvm::dyn_cast<clang::FunctionDecl>(found);
+                    if ((function != nullptr) &&
+                        sources.isInSystemHeader(function->getCanonicalDecl()->getLocation()))
+                    {
+                        return function;
+                    }
+                }
+
+                return nullptr;
+            }
+
+            // Where a location inside a macro was written in the text 'within' names:
+            // followed out through the macros that wrote it, a token of an argument to
+            // where the argument was written and any other to where its macro was used.
+            // Invalid where it never reaches that text.
+            clang::SourceLocation written_in(clang::SourceLocation       location,
+                                             clang::FileID               within,
+                                             const clang::SourceManager& sources)
+            {
+                while (location.isValid() && (sources.getFileID(location) != within))
+                {
+                    if (!location.isMacroID())
+                    {
+                        return {};
+                    }
+
+                    location = sources.getImmediateMacroCallerLoc(location);
+                }
+
+                return location;
+            }
+        } // namespace
+
+        LibraryMacroCall library_call_expanded_at(const clang::Expr* expr,
+                                                  clang::ASTContext& context)
+        {
+            if ((expr == nullptr) || llvm::isa<clang::CallExpr>(expr->IgnoreParenImpCasts()))
+            {
+                return {};
+            }
+
+            return library_macro_at(expr, context);
+        }
+
+        LibraryMacroCall library_macro_at(const clang::Expr* expr, clang::ASTContext& context)
+        {
+            const clang::SourceManager& sources  = context.getSourceManager();
+            const clang::LangOptions&   language = context.getLangOpts();
+            LibraryMacroCall            call;
+
+            if (expr == nullptr)
+            {
+                return call;
+            }
+
+            clang::SourceLocation first = expr->getBeginLoc();
+            clang::SourceLocation last  = expr->getEndLoc();
+
+            if (!first.isMacroID() || !last.isMacroID() || !sources.isInSystemMacro(first))
+            {
+                return call;
+            }
+
+            // Out through the macros whose expansion the expression begins and ends, the
+            // innermost first: glibc's isalpha expands to __isctype, which writes the
+            // expression, so the first name met is __isctype's and the second isalpha's.
+            while (first.isMacroID() && last.isMacroID())
+            {
+                clang::SourceLocation outer_first;
+                clang::SourceLocation outer_last;
+
+                // The end is asked of the place just past the last token, as
+                // Lexer::isAtEndOfMacroExpansion asks it.
+                const unsigned int length = clang::Lexer::MeasureTokenLength(
+                    sources.getSpellingLoc(last), sources, language);
+
+                if ((length == 0U) ||
+                    !sources.isAtStartOfImmediateMacroExpansion(first, &outer_first) ||
+                    !sources.isAtEndOfImmediateMacroExpansion(last.getLocWithOffset(length),
+                                                              &outer_last) ||
+                    (sources.getImmediateExpansionRange(first).getAsRange() !=
+                     sources.getImmediateExpansionRange(last).getAsRange()))
+                {
+                    return call; // part of an expansion, or two expansions side by side
+                }
+
+                if (!sources.isMacroArgExpansion(first) &&
+                    sources.isInSystemHeader(sources.getSpellingLoc(first)))
+                {
+                    call.function = library_function_named(
+                        clang::Lexer::getImmediateMacroName(first, sources, language), context);
+                    if (call.function != nullptr)
+                    {
+                        call.name  = outer_first;
+                        call.close = outer_last;
+                        return call;
+                    }
+                }
+
+                first = outer_first;
+                last  = outer_last;
+            }
+
+            return call;
+        }
+
+        const clang::FunctionDecl* library_function_behind_macro(const clang::Expr* expr,
+                                                                 clang::ASTContext& context)
+        {
+            const clang::Expr* current = expr;
+
+            while (current != nullptr)
+            {
+                const LibraryMacroCall call = library_call_expanded_at(current, context);
+                if (call.function != nullptr)
+                {
+                    return call.function;
+                }
+
+                if (const auto* paren = llvm::dyn_cast<clang::ParenExpr>(current))
+                {
+                    current = paren->getSubExpr();
+                }
+                else if (const auto* cast = llvm::dyn_cast<clang::ImplicitCastExpr>(current))
+                {
+                    current = cast->getSubExpr();
+                }
+                else
+                {
+                    current = nullptr;
+                }
+            }
+
+            return nullptr;
+        }
+
+        const clang::Expr* library_macro_argument(const clang::Expr*      expansion,
+                                                  const LibraryMacroCall& call,
+                                                  clang::ASTContext&      context)
+        {
+            const clang::SourceManager&               sources = context.getSourceManager();
+            llvm::SmallVector<const clang::Stmt*, 16> pending;
+            const clang::Expr*                        found = nullptr;
+            clang::SourceLocation                     found_begin;
+            clang::SourceLocation                     found_end;
+
+            if ((expansion == nullptr) || (call.function == nullptr) ||
+                (call.function->getNumParams() != 1U))
+            {
+                return nullptr;
+            }
+
+            const clang::FileID within = sources.getFileID(call.name);
+            if (sources.getFileID(call.close) != within)
+            {
+                return nullptr;
+            }
+
+            const unsigned int name  = sources.getFileOffset(call.name);
+            const unsigned int close = sources.getFileOffset(call.close);
+
+            // Written between the macro's parentheses: what the macro's own text writes
+            // is traced to its name, and an argument's tokens to where they were written.
+            const auto between_parentheses = [&](clang::SourceLocation location)
+            {
+                const clang::SourceLocation written = written_in(location, within, sources);
+                if (written.isInvalid())
+                {
+                    return false;
+                }
+
+                const unsigned int offset = sources.getFileOffset(written);
+
+                return (offset > name) && (offset < close);
+            };
+
+            // The first such subexpression of the expansion, in the order written, whose
+            // children are not looked into; another written elsewhere makes two.
+            pending.push_back(expansion);
+            while (!pending.empty())
+            {
+                const clang::Stmt* node = pending.pop_back_val();
+                if (node == nullptr)
+                {
+                    continue;
+                }
+
+                const auto* candidate = llvm::dyn_cast<clang::Expr>(node);
+                if ((candidate != nullptr) && (candidate != expansion) &&
+                    between_parentheses(candidate->getBeginLoc()) &&
+                    between_parentheses(candidate->getEndLoc()))
+                {
+                    const clang::SourceLocation begin =
+                        written_in(candidate->getBeginLoc(), within, sources);
+                    const clang::SourceLocation end =
+                        written_in(candidate->getEndLoc(), within, sources);
+
+                    if (found == nullptr)
+                    {
+                        found       = candidate;
+                        found_begin = begin;
+                        found_end   = end;
+                    }
+                    else if ((begin != found_begin) || (end != found_end))
+                    {
+                        return nullptr; // two arguments
+                    }
+
+                    continue;
+                }
+
+                const auto                               children = node->children();
+                llvm::SmallVector<const clang::Stmt*, 8> ordered(children.begin(),
+                                                                 children.end());
+                for (auto child = ordered.rbegin(); child != ordered.rend(); ++child)
+                {
+                    pending.push_back(*child);
+                }
+            }
+
+            return found;
         }
     } // namespace detail
 } // namespace envy_ast

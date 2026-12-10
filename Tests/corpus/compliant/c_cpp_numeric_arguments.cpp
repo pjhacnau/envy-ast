@@ -28,9 +28,10 @@
  * And bit-fields, each read as the smallest type of its signedness that holds it: the
  * standard's two-bit field passed to an extensible call whose one parameter is that
  * smallest type; and a field declared 'unsigned long' or 'long' of 32 bits or of 31,
- * which on this target ties with 'unsigned int' and 'int' for the smallest type and is
+ * which on Windows ties with 'unsigned int' and 'int' for the smallest type and is
  * read as the type it was declared with, so that passing it to a parameter of that type
- * converts nothing.
+ * converts nothing. On x86-64 Linux a long is 64 bits, nothing ties, the fields are read
+ * as 'unsigned int' and 'int', and each is widened to a parameter of an extensible call.
  */
 #include <algorithm>
 #include <cstddef>
@@ -104,9 +105,9 @@ namespace corpus
     void fields(const Flags& flags)
     {
         take_byte(flags.two);
-        take_unsigned_long(flags.full);
-        take_long(flags.signed_full);
-        take_unsigned_long(flags.part);
+        take_unsigned_long(flags.full);         //@ linux:R352
+        take_long(flags.signed_full);           //@ linux:R352
+        take_unsigned_long(flags.part);         //@ linux:R352
     }
 
     void arguments(Setter& setter, Keyed<std::uint64_t>& keyed, Store& store, std::int16_t s16,

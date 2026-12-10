@@ -89,7 +89,9 @@ void through_reference(std::int32_t value)
 void through_returned_buffer()
 {
     std::filebuf        buffer;
-    std::filebuf* const opened = buffer.open("opened.bin", std::ios::in | std::ios::out);   //@ R350 R350
+    // Microsoft's std::ios::openmode is an int, libstdc++'s an enumeration whose | is a
+    // function: Rule 7.0.4 (R350) is asked only of the first.
+    std::filebuf* const opened = buffer.open("opened.bin", std::ios::in | std::ios::out);   //@ windows:R350 windows:R350
     static_cast<void>(buffer.sputc('a'));
     if (opened != nullptr)
     {

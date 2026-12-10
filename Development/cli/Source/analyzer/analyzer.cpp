@@ -18,6 +18,8 @@
 * 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
 *                                    each use, and name the macro chain
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      std::min, max and clamp bind the argument
+*                                    they return on every library
 ********************************************************************************
 */
 
@@ -44,6 +46,8 @@
 
 #include <clang/AST/ASTConsumer.h>
 #include <clang/AST/ASTContext.h>
+#include <clang/AST/Attr.h>
+#include <clang/AST/DeclTemplate.h>
 #include <clang/Basic/Diagnostic.h>
 #include <clang/Basic/DiagnosticIDs.h>
 #include <clang/Basic/DiagnosticOptions.h>
@@ -248,6 +252,66 @@ namespace envy_ast
             std::vector<std::string>& out;
         };
 
+        /*
+         *   std::min, std::max and std::clamp return a reference to one of their
+         *   arguments -- the standard says which -- and Clang's lifetime analysis, which
+         *   Rule 6.8.1 (R341) reads, learns that from [[lifetimebound]] on the
+         *   parameters. MSVC's library and libc++ write the attribute; libstdc++ does
+         *   not, so 'const int& r = std::max( 1, 2)' dangled unseen on Linux and was
+         *   reported on Windows. The attribute is given to each such parameter the
+         *   library left without it, as namespace std is closed, which is before any
+         *   code of the project's can call them.
+         */
+        void mark_returned_arguments(clang::NamespaceDecl* space)
+        {
+            static const char* const RETURNS_AN_ARGUMENT[] = { "min", "max", "clamp" };
+
+            clang::FunctionDecl* function = nullptr;
+
+            for (clang::Decl* member : space->decls())
+            {
+                if (auto* inner = llvm::dyn_cast<clang::NamespaceDecl>(member))
+                {
+                    if (inner->isInline())
+                    {
+                        mark_returned_arguments(inner); // libc++'s std::__1
+                    }
+                    continue;
+                }
+
+                const auto* pattern = llvm::dyn_cast<clang::FunctionTemplateDecl>(member);
+                if ((pattern == nullptr) || (pattern->getIdentifier() == nullptr))
+                {
+                    continue;
+                }
+
+                const llvm::StringRef name = pattern->getName();
+                if (std::none_of(std::begin(RETURNS_AN_ARGUMENT), std::end(RETURNS_AN_ARGUMENT),
+                                 [&name](const char* candidate) { return name == candidate; }))
+                {
+                    continue;
+                }
+
+                // The overloads returning a reference; those taking an initializer_list
+                // return a copy.
+                function = pattern->getTemplatedDecl();
+                if (!function->getReturnType()->isReferenceType())
+                {
+                    continue;
+                }
+
+                for (clang::ParmVarDecl* parameter : function->parameters())
+                {
+                    if (parameter->getType()->isReferenceType() &&
+                        !parameter->hasAttr<clang::LifetimeBoundAttr>())
+                    {
+                        parameter->addAttr(clang::LifetimeBoundAttr::CreateImplicit(
+                            function->getASTContext()));
+                    }
+                }
+            }
+        }
+
         class RuleConsumer : public clang::ASTConsumer
         {
         public:
@@ -262,6 +326,21 @@ namespace envy_ast
             }
 
         public:
+            // Namespace std, as each part of it is closed: see mark_returned_arguments.
+            bool HandleTopLevelDecl(clang::DeclGroupRef group) override
+            {
+                for (clang::Decl* declaration : group)
+                {
+                    auto* space = llvm::dyn_cast<clang::NamespaceDecl>(declaration);
+                    if ((space != nullptr) && space->isStdNamespace())
+                    {
+                        mark_returned_arguments(space);
+                    }
+                }
+
+                return true;
+            }
+
             void HandleTranslationUnit(clang::ASTContext& context) override
             {
                 run_rules(context, out, catalog, macros, preprocessor, diagnostics);

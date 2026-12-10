@@ -55,9 +55,10 @@ static void unpack(const message_register_t* source, frame_t* frame)
 /* A constant written with a wide suffix keeps the standard type that suffix gives it
    (Appendix D.6.1 lowers a constant only where its standard type is int), so a shift of
    one such constant by a variable stays as wide as the other operand of the division --
-   the shape rejected at can.c:131. */
+   the shape rejected at can.c:131. Returned as a uint32_t it loses nothing where an
+   unsigned long is 32 bits, and narrows on x86-64 Linux, where it is 64. */
 static uint32_t scale(uint32_t shift);
 static uint32_t scale(uint32_t shift)
 {
-    return 0x3FFUL / (1UL << shift);
+    return 0x3FFUL / (1UL << shift);        //@ linux:R098
 }

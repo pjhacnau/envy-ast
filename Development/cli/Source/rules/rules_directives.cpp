@@ -15,6 +15,8 @@
 * Дата        | Автор              | Описание изменения     | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      Records the compiler declares, and the
+*                                    trap Clang writes in recovery, passed over
 ********************************************************************************
 */
 
@@ -280,8 +282,50 @@ namespace envy_ast
                 return; // a library function the compiler happens to know is not this
             }
 
+            if (is_recovery_trap(call))
+            {
+                return; // nobody wrote it
+            }
+
             report_once(twin("R202", "R310"), call->getBeginLoc(),
                         language_extension_message("a call to a compiler builtin"));
+        }
+
+        // An argument of a class type no ellipsis can pass is an error outside
+        // Microsoft's compatibility mode, and Clang recovers by writing
+        // '( __builtin_trap(), argument)' in its place, located at the argument. Nobody
+        // wrote that call or that comma, and what follows the trap is unreachable only
+        // because the compiler made it so; Rule 8.2.11 (R369) is the finding there. The
+        // call is told from a written one by its text: the place it is located at does
+        // not spell its name.
+        bool RuleVisitor::is_recovery_trap(const clang::CallExpr* call) const
+        {
+            return (call != nullptr) &&
+                   (call->getBuiltinCallee() == clang::Builtin::BI__builtin_trap) &&
+                   (literal_spelling(call->getBeginLoc()) != "__builtin_trap");
+        }
+
+        bool RuleVisitor::holds_recovery_trap(const clang::Stmt* statement) const
+        {
+            if (statement == nullptr)
+            {
+                return false;
+            }
+
+            if (is_recovery_trap(llvm::dyn_cast<clang::CallExpr>(statement)))
+            {
+                return true;
+            }
+
+            for (const clang::Stmt* child : statement->children())
+            {
+                if (holds_recovery_trap(child))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // An array of no elements is a GNU extension; the Standard requires a positive
@@ -445,6 +489,14 @@ namespace envy_ast
                 }
 
                 const clang::SourceLocation defined = entry.first->getLocation();
+
+                // A record the compiler declares itself is in nobody's header: on x86-64
+                // a va_list is an array of __va_list_tag, so every va_list parameter
+                // holds a pointer to one.
+                if (entry.first->isImplicit() || defined.isInvalid())
+                {
+                    continue;
+                }
 
                 if (sources.isInSystemHeader(defined))
                 {

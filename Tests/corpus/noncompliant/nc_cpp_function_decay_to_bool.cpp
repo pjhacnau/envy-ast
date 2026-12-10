@@ -16,10 +16,11 @@
  *
  * Until 2026-10-18 none of these was reported: the detector followed the decay up
  * into the second conversion, which is not a decay, and stopped there with no
- * finding. The stream's operator takes `const void *` on this target, which Clang
- * accepts from a pointer to function as a Microsoft extension. The test is
- * invariant as well, since a function's address is never null, and Rule 0.0.2
- * reports it.
+ * finding. The stream's operator takes `const void *` on Windows, which Clang
+ * accepts from a pointer to function as a Microsoft extension; elsewhere no such
+ * conversion exists, the operator taking bool is chosen, and the pointer is converted
+ * to bool, which Rule 7.0.1 reports as well. The test is invariant as well, since a
+ * function's address is never null, and Rule 0.0.2 reports it.
  */
 #include <cstdint>
 #include <iostream>
@@ -32,7 +33,7 @@ void                 take_flag(bool flag);
 
 void tests_addresses(const bool other)
 {
-    std::cout << lookup;                    //@ R355
+    std::cout << lookup;                    //@ R355 linux:R348
 
     if (lookup)                             //@ R301 R355
     {

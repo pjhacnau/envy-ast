@@ -17,6 +17,7 @@
  * the block copy and compare functions; the function that sets the global locale;
  * and algorithm results dropped, which leaves the container exactly as it was.
  */
+#include <algorithm>
 #include <clocale>
 #include <cctype>
 #include <cstdint>

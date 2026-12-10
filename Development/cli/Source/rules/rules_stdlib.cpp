@@ -16,6 +16,8 @@
 * Дата        | Автор              | Описание изменения     | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      The argument of a library function's macro
+*                                    checked as its call's (R098, R160)
 ********************************************************************************
 */
 
@@ -264,14 +266,25 @@ namespace envy_ast
         // in use gives it.
         void RuleVisitor::check_ctype_argument(clang::CallExpr* call)
         {
+            if (call->getNumArgs() == 1U)
+            {
+                check_ctype_value(call->getDirectCallee(), call->getArg(0U),
+                                  call->getBeginLoc());
+            }
+        }
+
+        // The argument of one call of a character function, reported at 'where'.
+        void RuleVisitor::check_ctype_value(const clang::FunctionDecl* callee,
+                                            const clang::Expr*         argument,
+                                            clang::SourceLocation      where)
+        {
             static const char* const CTYPE_FUNCTIONS[] = {
                 "isalnum", "isalpha", "isblank", "iscntrl", "isdigit",  "isgraph", "islower",
                 "isprint", "ispunct", "isspace", "isupper", "isxdigit", "tolower", "toupper"
             };
 
-            const clang::FunctionDecl* callee = call->getDirectCallee();
-            if ((callee == nullptr) || !is_standard_library_function(callee) ||
-                (call->getNumArgs() != 1U))
+            if ((callee == nullptr) || (argument == nullptr) ||
+                !is_standard_library_function(callee))
             {
                 return;
             }
@@ -299,12 +312,12 @@ namespace envy_ast
             }
 
             clang::Expr::EvalResult evaluated;
-            if (const_int(call->getArg(0U), evaluated, context))
+            if (const_int(argument, evaluated, context))
             {
                 const llvm::APSInt value = evaluated.Val.getInt();
                 if (!ctype_value_permitted(value))
                 {
-                    reporter.report("R160", call->getBeginLoc(),
+                    reporter.report("R160", where,
                                     ctype_value_message(name, value.getSExtValue()));
                 }
                 return;
@@ -312,7 +325,7 @@ namespace envy_ast
 
             // The type as written, before the promotion to int the call applies. An
             // explicit cast stops the walk, which is exactly the compliant form.
-            const clang::QualType written = call->getArg(0U)->IgnoreParenImpCasts()->getType();
+            const clang::QualType written = argument->IgnoreParenImpCasts()->getType();
             const auto*           builtin = written->getAs<clang::BuiltinType>();
             if (builtin == nullptr)
             {
@@ -326,8 +339,50 @@ namespace envy_ast
 
             if (signed_char)
             {
-                reporter.report("R160", call->getBeginLoc(), ctype_argument_message(name));
+                reporter.report("R160", where, ctype_argument_message(name));
             }
+        }
+
+        // A library call a system header's macro writes as something else: glibc's
+        // <ctype.h> in C, whose isalpha( c) is a lookup in a table. The call's checks of
+        // its argument are made here, which the function's call would have had --
+        // Rule 10.3's (R098) of its conversion to the parameter and Rule 21.13's (R160)
+        // of its value -- and none of the expansion, which is the library's. The node
+        // is the outermost one the expansion writes: an implicit conversion around it
+        // spans the same text and is passed over.
+        bool RuleVisitor::VisitExpr(clang::Expr* expr)
+        {
+            check_library_macro_call(expr);
+            return true;
+        }
+
+        void RuleVisitor::check_library_macro_call(const clang::Expr* expr)
+        {
+            if ((expr == nullptr) || !expr->getBeginLoc().isMacroID() ||
+                llvm::isa<clang::ImplicitCastExpr>(expr) || llvm::isa<clang::FullExpr>(expr))
+            {
+                return;
+            }
+
+            const LibraryMacroCall call = library_call_expanded_at(expr, context);
+            if (call.function == nullptr)
+            {
+                return;
+            }
+
+            const clang::Expr* argument = library_macro_argument(expr, call, context);
+            if (argument == nullptr)
+            {
+                return;
+            }
+
+            if (call.function->hasPrototype())
+            {
+                check_assignment_essential_type(call.function->getParamDecl(0U)->getType(),
+                                                nullptr, argument, argument->getBeginLoc());
+            }
+
+            check_ctype_value(call.function, argument, call.name);
         }
 
         // Whether a value may be handed to a character function: representable as an

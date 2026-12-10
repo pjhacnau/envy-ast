@@ -12,15 +12,15 @@
  * is not of pointer-to-function type. The parameter is what the standard's example reads as
  * the object being assigned to, so a lambda converted to a pointer and then to bool, for a
  * parameter of type bool or a function template instantiated with bool, lands nowhere the
- * amplification names, and neither does one converted on to a pointer to void, which Clang
- * accepts from a pointer to function as a Microsoft extension on this target.
+ * amplification names. Neither does one converted on to a pointer to void, which Clang
+ * accepts from a pointer to function as a Microsoft extension, and which is in
+ * nc_cpp_function_void_pointer_microsoft.cpp.
  */
 #include <cstdint>
 
 namespace corpus
 {
 void take_flag(bool flag);
-void take_address(const void* address);
 
 template <typename T>
 void take(T value)
@@ -34,6 +34,5 @@ void passes_elsewhere()
 
     take_flag(quiet);                       //@ R355 R348
     take<bool>(quiet);                      //@ R355 R348
-    take_address(quiet);                    //@ R355
 }
 } // namespace corpus

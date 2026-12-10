@@ -165,7 +165,9 @@ static int32_t tested_after_a_loop(FILE* stream)
     errno = 0;
     while ((wide = fgetwc(stream)) != WEOF)     //@ R153 R119
     {
-        (void)fputwc(wide, stdout);             //@ R153
+        /* wint_t and wchar_t are one type on Windows; on x86-64 Linux they are
+           unsigned int and int, and the argument changes category. */
+        (void)fputwc(wide, stdout);             //@ R153 linux:R098
     }
 
     return (errno == EILSEQ) ? 1 : 0;

@@ -12,6 +12,8 @@
 * Дата        | Автор              | Описание изменения     | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      An invariant a system macro writes, as
+*                                    glibc's assert does, is the library's
 ********************************************************************************
 */
 
@@ -2221,7 +2223,12 @@ namespace envy_ast
         void RuleVisitor::check_conditional_invariant(const clang::Expr*    controlling,
                                                       clang::SourceLocation location)
         {
-            if ((controlling == nullptr) || in_template_instantiation())
+            // A '?:' a system header's macro spells is the library's, as a statement is
+            // (check_invariant_condition): glibc's assert is 'static_cast<bool>( expr) ?
+            // void( 0) : __assert_fail( ...)', so 'assert( false)' would otherwise be
+            // reported for the operator the library chose. The test is the '?' token.
+            if ((controlling == nullptr) || in_template_instantiation() ||
+                is_in_system_macro(location))
             {
                 return;
             }
@@ -2267,7 +2274,10 @@ namespace envy_ast
         void RuleVisitor::check_cpp_invariant_operands(const clang::Expr*    controlling,
                                                        clang::SourceLocation location)
         {
-            if (!analysing_cpp() || (controlling == nullptr) || in_template_instantiation())
+            // An operator a system header's macro spells is the library's, as the '?:' of
+            // check_conditional_invariant is.
+            if (!analysing_cpp() || (controlling == nullptr) || in_template_instantiation() ||
+                is_in_system_macro(location))
             {
                 return;
             }

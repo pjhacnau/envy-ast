@@ -17,6 +17,7 @@
    genuinely unknown until the program runs, and a pointer tested the way Rule 11.11 asks
    for, which is explicitly rather than by using it as a truth value. */
 
+#include <stddef.h>
 #include <stdint.h>
 
 extern void sink(int32_t value);            //@ R088

@@ -24,5 +24,7 @@ static double scaled(void)
 {
     long long wide = 3ll;        //@ R078 R207
 
-    return (double)wide + 4.5l;  //@ R078
+    /* A long double is a double on Windows and wider on x86-64 Linux, where the sum
+       is narrowed as it is returned. */
+    return (double)wide + 4.5l;  //@ R078 linux:R098
 }

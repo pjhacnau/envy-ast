@@ -22,7 +22,10 @@
 
    Pointer arithmetic is outside the essential type model altogether and is pinned in the
    chapter-18 fixtures, not here: a pointer in this file would drag Rule 18.4 in and
-   obscure what the file is for. */
+   obscure what the file is for.
+
+   'Same width' is the target's word: an unsigned long is 32 bits on Windows, as on the
+   ARM builds, and 64 on x86-64 Linux, where the or of 1UL into a uint32_t narrows it. */
 
 #include <stdint.h>
 
@@ -44,7 +47,7 @@ void compound_assignments_compliant(void)
     narrow &= 0x0FU;
 
     /* Same category and same width throughout. */
-    wide |= (1UL << 3);
+    wide |= (1UL << 3);                     //@ linux:R098
     wide += 1U;
 
     signed_counter -= 1;

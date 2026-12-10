@@ -18,6 +18,11 @@
  *
  * The header is reported too, because Rule 21.10.2 forbids <csetjmp> itself and
  * not only its facilities.
+ *
+ * What std::va_list is belongs to the target. On Windows it is a pointer, which the
+ * definition leaves without a value; on x86-64 Linux it is an array of one structure,
+ * so the same definition declares an array, as std::jmp_buf does everywhere, whose
+ * one element's members are left without values.
  */
 #include <cstdint>
 #include <csetjmp>                          //@ R461
@@ -41,7 +46,7 @@ std::int32_t shell(const char* command)
 
 std::int32_t sum(std::int32_t count, ...)
 {
-    std::va_list arguments;                 //@ R401 R460
+    std::va_list arguments;                 //@ R460 windows:R401 linux:R399 linux:R420
     std::int32_t          total = 0;
 
     va_start(arguments, count);             //@ R460

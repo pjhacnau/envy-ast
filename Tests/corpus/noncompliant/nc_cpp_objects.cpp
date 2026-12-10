@@ -17,6 +17,7 @@
  * and private data; and a converting constructor and a conversion operator that
  * the compiler may apply without being asked.
  */
+#include <cstddef>
 #include <cstdint>
 
 namespace corpus

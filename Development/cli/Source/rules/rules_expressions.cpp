@@ -13,6 +13,8 @@
 * 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
 *                                    each use, and name the macro chain
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      The comma Clang writes in recovery passed
+*                                    over
 ********************************************************************************
 */
 
@@ -207,6 +209,12 @@ namespace envy_ast
             if (where.isMacroID() && context.getSourceManager().isInSystemMacro(where))
             {
                 return; // the library's own comma, inside assert and its like
+            }
+
+            if (is_recovery_trap(
+                    llvm::dyn_cast<clang::CallExpr>(op->getLHS()->IgnoreImpCasts())))
+            {
+                return; // the compiler's, written in place of an argument (is_recovery_trap)
             }
 
             // C++ 8.19.1 — a comma used as the operator of a fold expression is outside

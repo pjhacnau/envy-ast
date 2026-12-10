@@ -13,6 +13,10 @@
  * unsigned constant with no unsigned suffix; a suffix beginning with a lowercase
  * l, which most typefaces render like the digit one; and a long long constant
  * carrying a single L, which says neither the width nor the signedness.
+ *
+ * The last two are long long only where a long is 32 bits, as on Windows. On x86-64
+ * Linux a long holds both values, so the single L gives a long and the rule has
+ * nothing to say.
  */
 #include <cstdint>
 namespace corpus
@@ -34,12 +38,12 @@ std::int32_t lowercase_suffix()
 
 std::int64_t single_l()
 {
-    return 9223372036854775807L;            //@ R324
+    return 9223372036854775807L;            //@ windows:R324
 }
 
 std::uint64_t single_l_unsigned()
 {
-    return 18446744073709551615UL;          //@ R324
+    return 18446744073709551615UL;          //@ windows:R324
 }
 
 } // namespace corpus

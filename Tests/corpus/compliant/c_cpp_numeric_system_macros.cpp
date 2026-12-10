@@ -20,6 +20,7 @@
  * on the context -- the call's parentheses, the operator -- so the same call or operator
  * written by the project is judged (nc_cpp_numeric_system_macros.cpp).
  */
+//@only-on windows -- <windows.h>
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 

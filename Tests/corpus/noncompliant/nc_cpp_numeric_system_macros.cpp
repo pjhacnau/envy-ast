@@ -20,6 +20,7 @@
  * assignment: UINT_MAX into an 8-bit unsigned object and INT_MAX into a 16-bit signed
  * one are integer constants the targets cannot hold, whichever header spells them.
  */
+//@only-on windows -- <windows.h>
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 

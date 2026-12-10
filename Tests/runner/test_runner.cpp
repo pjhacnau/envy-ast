@@ -8,6 +8,12 @@
 * Comment: For each corpus .c or .cpp, the expected violations are declared
 *          inline with '//@ R###' markers on the offending line. A database case
 *          also marks a source it expects refused with '//@refused <text>'.
+*
+*          A finding that the target decides -- the width of long, the type behind
+*          va_list -- is marked for that target's system, 'windows:R###' or
+*          'linux:R###', and a fixture that only one system can compile at all says
+*          '//@only-on <system>' and is skipped elsewhere (exit 77, which CTest is
+*          told means skipped).
 ********************************************************************************
 */
 
@@ -26,6 +32,9 @@
 #include <utility>
 #include <vector>
 
+#include <llvm/TargetParser/Host.h>
+#include <llvm/TargetParser/Triple.h>
+
 #include <analyzer/analyzer.hpp>
 #include <catalog/catalog.hpp>
 #include <violation/violation.hpp>
@@ -35,6 +44,34 @@ namespace fs = std::filesystem;
 namespace
 {
     using Expected = std::pair<uint32_t, std::string>; // (line, rule_id)
+
+    // What the runner returns when every case it was given is for another system.
+    constexpr int SKIPPED = 77;
+
+    // The system the corpus is parsed for. A fixture names no target, so it is the
+    // default target of the Clang the analyser is built on -- the one its driver
+    // parses for -- and it is named the way a fixture names it.
+    const std::string& target_system()
+    {
+        static const std::string name = []()
+        {
+            const llvm::Triple triple(llvm::sys::getDefaultTargetTriple());
+
+            if (triple.isOSWindows())
+            {
+                return std::string("windows");
+            }
+
+            if (triple.isOSLinux())
+            {
+                return std::string("linux");
+            }
+
+            return triple.getOSName().str();
+        }();
+
+        return name;
+    }
 
     bool is_rule_id(const std::string& token)
     {
@@ -127,6 +164,52 @@ namespace
         return std::string();
     }
 
+    // A fixture only one system can compile says so with '//@only-on <system>' --
+    // one that includes <windows.h>, say, or calls a function only that system's
+    // library declares. Empty where the fixture runs everywhere.
+    std::string parse_only_on(const fs::path& file)
+    {
+        std::ifstream stream(file);
+        std::string   line;
+        std::string   system;
+
+        while (std::getline(stream, line))
+        {
+            const std::size_t marker = line.find("//@only-on");
+            if (marker == std::string::npos)
+            {
+                continue;
+            }
+
+            std::istringstream tokens(line.substr(marker + 10U));
+            if (tokens >> system)
+            {
+                return system;
+            }
+        }
+        return std::string();
+    }
+
+    // A rule ID a marker expects on every system, or on the one its prefix names
+    // ('linux:R098') -- empty where the token is neither, or names another system.
+    std::string expected_rule(const std::string& token)
+    {
+        if (is_rule_id(token))
+        {
+            return token;
+        }
+
+        const std::size_t colon = token.find(':');
+        if ((colon == std::string::npos) || (token.substr(0U, colon) != target_system()))
+        {
+            return std::string();
+        }
+
+        const std::string rule = token.substr(colon + 1U);
+
+        return is_rule_id(rule) ? rule : std::string();
+    }
+
     // The language a fixture is written in, from its extension. Everything else
     // about the two runs is identical, which is the point: a twin rule is one
     // detector and the fixtures differ only in the standard they are compiled to.
@@ -210,11 +293,13 @@ namespace
             }
             std::istringstream tokens(line.substr(marker + 3U));
             std::string        token;
+            std::string        rule;
             while (tokens >> token)
             {
-                if (is_rule_id(token))
+                rule = expected_rule(token);
+                if (!rule.empty())
                 {
-                    expected.emplace_back(number, token);
+                    expected.emplace_back(number, rule);
                 }
             }
         }
@@ -571,11 +656,21 @@ int main(int argc, char** argv)
         return 3;
     }
 
-    uint32_t passed = 0U;
-    uint32_t failed = 0U;
+    uint32_t passed  = 0U;
+    uint32_t failed  = 0U;
+    uint32_t skipped = 0U;
 
     for (const fs::path& file : files)
     {
+        const std::string only_on = parse_only_on(file);
+        if (!only_on.empty() && (only_on != target_system()))
+        {
+            ++skipped;
+            std::cout << "SKIP " << file.filename().string() << " (only on " << only_on
+                      << ", and this is " << target_system() << ")\n";
+            continue;
+        }
+
         const envy_ast::Violations violations = envy_ast::analyze_source_file(
             file.string(), compiler_args_for(file), catalog, parse_boolean_type(file));
 
@@ -920,6 +1015,13 @@ int main(int argc, char** argv)
         }
     }
 
-    std::cout << "\n" << passed << " passed, " << failed << " failed.\n";
-    return failed == 0U ? 0 : 1;
+    std::cout << "\n"
+              << passed << " passed, " << failed << " failed, " << skipped << " skipped.\n";
+
+    if (failed != 0U)
+    {
+        return 1;
+    }
+
+    return ((passed == 0U) && (skipped != 0U)) ? SKIPPED : 0;
 }

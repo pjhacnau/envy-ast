@@ -21,6 +21,13 @@
  * guideline does not except (R478-D2): a loop that reads to the end, a peek that finds
  * the end, and a failed extraction -- the last indistinguishable from a read that
  * failed for another reason.
+ *
+ * The open modes and std::setw are the library's to declare. Microsoft's makes
+ * std::ios::openmode an int, so each operand of | is a signed bit pattern (Rule 7.0.4,
+ * R350), and std::setw takes a std::streamsize, to which the int 4 converts (Rule
+ * 7.0.6, R352);
+ * libstdc++ makes the mode an enumeration whose | is a function, and std::setw take an
+ * int, as the standard declares it.
  */
 #include <cstdint>
 #include <fstream>
@@ -41,7 +48,7 @@ void wide_stream()
 void file_buffer()
 {
     std::filebuf buffer;
-    static_cast<void>(buffer.open("raw.bin", std::ios::in | std::ios::out));   //@ R350 R350
+    static_cast<void>(buffer.open("raw.bin", std::ios::in | std::ios::out));   //@ windows:R350 windows:R350
     static_cast<void>(buffer.sputc('a'));
     static_cast<void>(buffer.sgetc());   //@ R478
 }
@@ -51,7 +58,7 @@ void manipulators()
     std::fstream f{ "hex.txt" };
     std::int32_t value = 0;
     f >> value;
-    f << std::hex << std::setw(4) << value;   //@ R478 R352
+    f << std::hex << std::setw(4) << value;   //@ R478 windows:R352
 }
 
 template <typename Tag>
@@ -105,7 +112,7 @@ void one_direction_modes()
 
 void after_end_of_file()
 {
-    std::fstream f{ "append.txt", std::ios::in | std::ios::out | std::ios::app };   //@ R350 R350 R350 R350
+    std::fstream f{ "append.txt", std::ios::in | std::ios::out | std::ios::app };   //@ windows:R350 windows:R350 windows:R350 windows:R350
     std::string  line{};
     while (std::getline(f, line))
     {
@@ -116,7 +123,7 @@ void after_end_of_file()
 
 void empty_file_header()
 {
-    std::fstream f{ "header.txt", std::ios::in | std::ios::out | std::ios::app };   //@ R350 R350 R350 R350
+    std::fstream f{ "header.txt", std::ios::in | std::ios::out | std::ios::app };   //@ windows:R350 windows:R350 windows:R350 windows:R350
     if (f.peek() == std::fstream::traits_type::eof())
     {
         f.clear();

@@ -14,6 +14,8 @@
 * Дата        | Автор              | Описание изменения     | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      A cast of an enumeration to itself is not
+*                                    reported
 ********************************************************************************
 */
 
@@ -1486,7 +1488,14 @@ namespace envy_ast
 
             const clang::QualType to = cast->getType();
 
-            if (llvm::isa<clang::ExplicitCastExpr>(cast) && is_unfixed_unscoped_enum(to))
+            // A cast from the enumeration to itself converts no value into its range, so
+            // there is no range to fall outside: libstdc++'s std::ios::openmode is such an
+            // enumeration, and 'static_cast<std::ios::openmode>( std::ios::out)' is one.
+            const bool identity = context.hasSameUnqualifiedType(
+                to.getNonReferenceType(), source->getType().getNonReferenceType());
+
+            if (llvm::isa<clang::ExplicitCastExpr>(cast) && is_unfixed_unscoped_enum(to) &&
+                !identity)
             {
                 const clang::EnumDecl* target = enum_behind(to);
                 if ((target != nullptr) && !in_unevaluated_operand(cast))

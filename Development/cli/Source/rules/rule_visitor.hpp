@@ -13,6 +13,8 @@
 * 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
 *                                    each use, and name the macro chain
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      Arguments of a library function's macro;
+*                                    Clang's recovery trap passed over
 ********************************************************************************
 */
 
@@ -2501,7 +2503,7 @@ namespace envy_ast
 
             // R354 (C++ 7.11.2) — an array passed as an argument loses its bound.
             void        check_array_decay(const clang::ImplicitCastExpr* cast);
-            bool        is_call_argument(const clang::Expr* expr) const;
+            const clang::Expr* call_taking_argument(const clang::Expr* expr) const;
             void        check_global_namespace_declaration(const clang::Decl* declaration);
             void        check_global_inline_namespace(const clang::NamespaceDecl* space);
             static bool is_function_type_parameter(const clang::Decl* declaration);
@@ -2866,6 +2868,9 @@ namespace envy_ast
             bool VisitBinaryConditionalOperator(clang::BinaryConditionalOperator* choice);
             bool VisitCaseStmt(clang::CaseStmt* statement);
             bool VisitCallExpr(clang::CallExpr* call);
+            // A library call a system header's macro writes as something else
+            // (library_call_expanded_at), which no VisitCallExpr sees.
+            bool VisitExpr(clang::Expr* expr);
             bool VisitBinaryOperator(clang::BinaryOperator* op);
             bool VisitUnaryOperator(clang::UnaryOperator* op);
             bool VisitDeclRefExpr(clang::DeclRefExpr* ref);
@@ -3554,6 +3559,9 @@ namespace envy_ast
             // functions, and R172 on the memory-ordering enumerators.
             void                   check_byte_function_arguments(clang::CallExpr* call);
             void                   check_ctype_argument(clang::CallExpr* call);
+            void check_ctype_value(const clang::FunctionDecl* function,
+                                   const clang::Expr* argument, clang::SourceLocation where);
+            void check_library_macro_call(const clang::Expr* expr);
             bool                   ctype_value_permitted(const llvm::APSInt& value) const;
             std::optional<int64_t> eof_value() const;
             static std::string     ctype_value_message(llvm::StringRef name, int64_t value);
@@ -4044,6 +4052,10 @@ namespace envy_ast
             //     node, so the toolchain need not be named to find them.
             void check_language_extensions(const clang::Decl* declaration);
             void check_builtin_call(const clang::CallExpr* call);
+            // The trap Clang writes in place of an argument it cannot pass through an
+            // ellipsis, and whether a body holds one.
+            bool is_recovery_trap(const clang::CallExpr* call) const;
+            bool holds_recovery_trap(const clang::Stmt* statement) const;
             void check_zero_length_array(clang::QualType type, clang::SourceLocation where);
             static std::string language_extension_message(const char* what);
             //     R208 (Dir 4.8) — a record this unit only points to. Facts are gathered

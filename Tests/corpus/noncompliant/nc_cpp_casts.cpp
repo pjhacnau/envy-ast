@@ -19,7 +19,11 @@
  *
  * Note the pair at the bottom: a cast to std::uintptr_t satisfies Rule 8.2.8 and
  * is still reported by Rule 8.2.7, which advises against the conversion at all.
- * Only the second of the two is silent there.
+ * Only the second of the two is silent there. The first casts to std::int64_t, which
+ * holds a pointer on every 64-bit target -- Rule 8.2.5's second exception -- and is not
+ * named as Rule 8.2.8 requires. A cast to an integer too narrow to hold the pointer is
+ * an error everywhere but in Microsoft's compatibility mode, and is in
+ * nc_cpp_casts_microsoft.cpp.
  */
 #include <cstdint>
 
@@ -74,9 +78,9 @@ std::int32_t* from_void(void* p)
     return static_cast<std::int32_t*>(p);   //@ R364
 }
 
-std::int32_t as_narrow_integer(std::int32_t* p)  //@ R392
+std::int64_t as_other_integer(std::int32_t* p)  //@ R392
 {
-    return reinterpret_cast<std::int32_t>(p);   //@ R365 R366 R363
+    return reinterpret_cast<std::int64_t>(p);   //@ R365 R366
 }
 
 std::uintptr_t as_wide_integer(std::int32_t* p)  //@ R392

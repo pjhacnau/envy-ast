@@ -13,6 +13,10 @@ add_executable(envy_ast_tests
 
 target_link_libraries(envy_ast_tests PRIVATE envy_ast_core)
 
+# The runner asks LLVM for its default target -- the system the corpus is parsed for
+# -- so it includes LLVM's headers itself; the core keeps them private.
+target_include_directories(envy_ast_tests SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+
 file(GLOB_RECURSE ENVY_AST_CORPUS CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/corpus/*.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/corpus/*.cpp")
@@ -32,6 +36,9 @@ foreach(case_file ${ENVY_AST_CORPUS})
     file(RELATIVE_PATH case_name "${CMAKE_CURRENT_SOURCE_DIR}/corpus" "${case_file}")
     add_test(NAME "corpus/${case_name}"
              COMMAND envy_ast_tests "${case_file}")
+    # A fixture marked '//@only-on <system>' is skipped on every other system, and the
+    # runner says so with 77.
+    set_tests_properties("corpus/${case_name}" PROPERTIES SKIP_RETURN_CODE 77)
 endforeach()
 
 # One CTest case per whole-program group: the directory is the unit, so all its

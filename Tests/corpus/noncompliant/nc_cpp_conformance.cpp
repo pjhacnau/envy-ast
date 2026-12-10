@@ -26,8 +26,9 @@
 
 namespace corpus
 {
-// An attribute the compiler defines rather than the Standard.
-__declspec(noinline) void vendor_attribute();               //@ R310
+// An attribute the compiler defines rather than the Standard. Microsoft's spelling of
+// one is in nc_cpp_conformance_microsoft.cpp: other targets reject it.
+__attribute__((noinline)) void vendor_attribute();          //@ R310
 
 std::int32_t statement_expression(std::int32_t given)
 {

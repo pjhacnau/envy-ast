@@ -13,7 +13,8 @@
    one without a look -- 'typedef int' and a typedef of plain char or of an enumeration
    among them -- and a type spelled through a macro could not be read at all. The type
    is now followed to where it is written. The enumeration's one-bit field is signed as
-   well, Rule 6.2's (R074). */
+   well, Rule 6.2's (R074), where the implementation makes the enumeration int: on
+   Windows, and not on x86-64 Linux, whose compilers make it unsigned int. */
 #include <stdint.h>
 
 #define PLAIN_INT int
@@ -29,7 +30,7 @@ struct fields
     plain_int_t       a : 2;          //@ R073
     chained_t         b : 2;          //@ R073
     letter_t          c : 2;          //@ R073
-    mode_t_           d : 1;          //@ R073 R074
+    mode_t_           d : 1;          //@ R073 windows:R074
     PLAIN_INT         e : 2;          //@ R073
     macro_int_t       f : 2;          //@ R073
     const plain_int_t g : 2;          //@ R073

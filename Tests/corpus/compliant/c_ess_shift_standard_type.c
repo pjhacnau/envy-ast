@@ -12,7 +12,12 @@
    result below is stored in a signed object of int's width, so Rule 10.3 has nothing to
    say. The operands themselves are still Rule 10.1's: a character, a Boolean and an
    enumeration are not bit patterns. Until 2026-10-16 the model handed back the left
-   operand's own category and reported each assignment as a category change. */
+   operand's own category and reported each assignment as a category change.
+
+   The enumeration's standard type is the target's: int on Windows, but unsigned int on
+   x86-64 Linux, whose compilers give an enumeration with no negative constant that
+   type, so there its shift is unsigned and storing it in a signed object changes
+   category. */
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -27,7 +32,7 @@ static int32_t shifted(char letter, bool flag, enum colour hue)
 {
     int32_t from_char = letter << 4;                //@ R096
     int32_t from_bool = flag << 1;                  //@ R096
-    int32_t from_enum = hue << 2;                   //@ R096
+    int32_t from_enum = hue << 2;                   //@ R096 linux:R098
 
     return from_char + from_bool + from_enum;
 }

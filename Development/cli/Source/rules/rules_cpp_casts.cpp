@@ -13,6 +13,8 @@
 * 05.12.2026    Iaroslav Zaikin      Report a macro's use-site violations at
 *                                    each use, and name the macro chain
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      An array a system macro hands on is the
+*                                    library's, unless the macro is a function's
 ********************************************************************************
 */
 
@@ -419,7 +421,8 @@ namespace envy_ast
                 return;
             }
 
-            if (!is_call_argument(cast))
+            const clang::Expr* call = call_taking_argument(cast);
+            if (call == nullptr)
             {
                 return; // the rule is about arguments; other decays are Rule 11.3.1's
             }
@@ -427,6 +430,22 @@ namespace envy_ast
             if (llvm::isa<clang::StringLiteral>(cast->getSubExpr()->IgnoreParens()))
             {
                 return; // the sentinel exception
+            }
+
+            // A call a system header's macro writes, parentheses and all, is the
+            // library's, and so is an array such a macro names: glibc's assert hands
+            // __PRETTY_FUNCTION__ to __assert_fail, and va_start hands the va_list -- an
+            // array on x86-64 -- to a builtin, whichever object the project named. The
+            // test is the closing parenthesis, so a call the project writes through a
+            // macro that names only the callee stays the project's. So does a macro
+            // named as the library function it stands for (library_macro_at): glibc's
+            // setjmp( env) writes _setjmp (env), and is the project's call of setjmp,
+            // as Microsoft's setjmp, which names _setjmp alone, is.
+            if (reporter.written_by_implementation(cast->getBeginLoc()) ||
+                (reporter.written_by_implementation(call->getEndLoc()) &&
+                 (library_macro_at(call, context).function == nullptr)))
+            {
+                return;
             }
 
             reporter.report("R354", cast->getBeginLoc(),
@@ -437,12 +456,12 @@ namespace envy_ast
                             "carries the length with it.");
         }
 
-        // Whether an expression is being passed as an argument to a call. Walks out
-        // through the wrappers an argument acquires — parentheses, further implicit
-        // conversions, the materialisation of a temporary — and stops at the first node
-        // that is neither, so a value merely *containing* a call is not mistaken for an
-        // argument of one.
-        bool RuleVisitor::is_call_argument(const clang::Expr* expr) const
+        // The call or construction an expression is passed to as an argument, or null
+        // where it is not one. Walks out through the wrappers an argument acquires —
+        // parentheses, further implicit conversions, the materialisation of a temporary —
+        // and stops at the first node that is neither, so a value merely *containing* a
+        // call is not mistaken for an argument of one.
+        const clang::Expr* RuleVisitor::call_taking_argument(const clang::Expr* expr) const
         {
             const clang::Stmt* current = expr;
             const clang::Stmt* parent  = nullptr;
@@ -452,19 +471,19 @@ namespace envy_ast
                 parent = parent_statement_of(current);
                 if (parent == nullptr)
                 {
-                    return false;
+                    return nullptr;
                 }
 
                 if (const auto* call = llvm::dyn_cast<clang::CallExpr>(parent))
                 {
-                    return call->getCallee() != current;
+                    return (call->getCallee() != current) ? call : nullptr;
                 }
 
                 // A constructor is a function, and its arguments lose a bound in the
                 // same way.
-                if (llvm::isa<clang::CXXConstructExpr>(parent))
+                if (const auto* construct = llvm::dyn_cast<clang::CXXConstructExpr>(parent))
                 {
-                    return true;
+                    return construct;
                 }
 
                 if (llvm::isa<clang::ParenExpr>(parent) ||
@@ -475,7 +494,7 @@ namespace envy_ast
                     continue;
                 }
 
-                return false;
+                return nullptr;
             }
         }
 

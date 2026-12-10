@@ -14,6 +14,8 @@
 * Дата        | Автор              | Описание изменения     | Issue, PR |
 * 29.11.2026    Iaroslav Zaikin      Draft
 * 05.12.2026    Iaroslav Zaikin      Product renamed to envy-ast
+* 10.12.2026    Iaroslav Zaikin      A library function's own macro read as a
+*                                    call of the function
 ********************************************************************************
 */
 
@@ -206,5 +208,58 @@ namespace envy_ast
          * cast to, which is the misconception Rules 10.6 to 10.8 guard against.
          */
         bool is_composite_expression(const clang::Expr* expr, clang::ASTContext& context);
+
+        /*
+         *   A call of the Standard Library that a function-like macro of a system header
+         *   writes in its own way. C 7.1.4 lets any library function be implemented as
+         *   a macro as well, and glibc does so for <ctype.h> in C: 'isalpha( c)' expands
+         *   to a lookup in a table and a bitwise and. What that expansion spells is the
+         *   library's, and what it means is the function's: a call returning the
+         *   declared type, its argument converted to the declared parameter.
+         */
+        struct LibraryMacroCall
+        {
+            const clang::FunctionDecl* function = nullptr;
+            clang::SourceLocation      name;  // the macro's name where it is used
+            clang::SourceLocation      close; // the parenthesis closing its arguments
+        };
+
+        /**
+         * @brief  The library function whose macro one expression is the whole
+         *         expansion of.
+         * @param  expr The expression itself: nothing is stripped from it.
+         * @return The call, with a null function where the expression is not the whole
+         *         of one expansion of a system header's function-like macro named as a
+         *         library function is. The macros the Standard specifies as
+         *         type-generic (isnan, signbit and the rest) are not such macros, which
+         *         a function of the same name -- glibc declares some -- does not
+         *         describe.
+         */
+        LibraryMacroCall library_macro_at(const clang::Expr* expr, clang::ASTContext& context);
+
+        /**
+         * @brief  The same, where the expansion is something other than a call: one that
+         *         is a call already has a callee of its own, whose declaration says what
+         *         its type and its parameters are.
+         */
+        LibraryMacroCall library_call_expanded_at(const clang::Expr* expr,
+                                                  clang::ASTContext& context);
+
+        /**
+         * @brief  The library function an expression stands for, looking through the
+         *         parentheses and implicit conversions around an expansion
+         *         (library_call_expanded_at); null where it stands for none.
+         */
+        const clang::FunctionDecl* library_function_behind_macro(const clang::Expr* expr,
+                                                                 clang::ASTContext& context);
+
+        /**
+         * @brief  The argument the use of such a macro was given: the largest
+         *         subexpression written between its parentheses. Null where there is not
+         *         exactly one, or the function does not take exactly one.
+         */
+        const clang::Expr* library_macro_argument(const clang::Expr*      expansion,
+                                                  const LibraryMacroCall& call,
+                                                  clang::ASTContext&      context);
     } // namespace detail
 } // namespace envy_ast

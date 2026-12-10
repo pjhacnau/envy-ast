@@ -16,6 +16,12 @@
  * the value; a read whose result decides the subscript of a write after a tellg that
  * C++17 runs first; and a stream given a new value by assignment, which opens another
  * file.
+ *
+ * What else is reported belongs to the library. Microsoft's makes std::ios::openmode an
+ * int, so each operand of | is a signed bit pattern (Rule 7.0.4, R350); libstdc++ makes
+ * it an enumeration whose | is a function. And std::setw takes a std::streamsize there,
+ * and an int, as the standard declares it, in libstdc++, so the streamsize passed to it
+ * converts (Rule 7.0.6, R352).
  */
 #include <cstddef>
 #include <cstdint>
@@ -45,7 +51,7 @@ void each_call(std::int32_t value)
 void buffer_position()
 {
     std::filebuf buffer;
-    static_cast<void>(buffer.open("raw.bin", std::ios::in | std::ios::out));   //@ R350 R350
+    static_cast<void>(buffer.open("raw.bin", std::ios::in | std::ios::out));   //@ windows:R350 windows:R350
     static_cast<void>(buffer.sputc('a'));
     static_cast<void>(buffer.pubseekoff(0, std::ios::beg));
     static_cast<void>(buffer.sgetc());
@@ -90,7 +96,7 @@ void manipulators_then_seek()
     std::fstream f{ "format.txt" };
     std::int32_t value = 0;
     f >> value;
-    f << std::hex << std::setw(std::streamsize{4}) << std::setfill('0');
+    f << std::hex << std::setw(std::streamsize{4}) << std::setfill('0');   //@ linux:R352
     static_cast<void>(f.seekp(0));
     f << value;
 }
